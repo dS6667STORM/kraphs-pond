@@ -1,0 +1,4 @@
+(()=>{for(const name of ['localStorage','sessionStorage']){try{window[name].getItem('__storm_check');continue}catch{}let storage;try{storage=parent[name];storage.getItem('__storm_check')}catch{const data=new Map();storage={getItem:k=>data.has(String(k))?data.get(String(k)):null,setItem:(k,v)=>data.set(String(k),String(v)),removeItem:k=>data.delete(String(k)),clear:()=>data.clear(),key:i=>[...data.keys()][i]??null,get length(){return data.size}}}try{Object.defineProperty(window,name,{value:storage,configurable:true})}catch{}}})();
+    // ====== PUT YOUR KEYS HERE (between the quotes) ======
+    window.POTATOLAND_KEYS = {TMDB:"eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIyNWFhYjE0ZThmMzI2ZTVmZDIyMmNmNDFiYzA0YTNiZCIsIm5iZiI6MTc5NDQyNDgyOC4wNzMsInN1YiI6IjZhZjRiZmZjNTBmYWNlNTJhY2NjNTM0YSIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.Pl8Zd3dytODQclpWFBjG5EVLejyzNjyNeVBp78EuyR8",MANGADEX:""};
+    // =====================================================

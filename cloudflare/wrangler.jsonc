@@ -1,0 +1,21 @@
+{
+  // Free plan. Deploy:  npm install && npm run deploy   (no Docker, no paid plan)
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "karphs-pond",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  // Runs the Worker close to the sites it fetches, which cuts the slowest hop for proxied pages.
+  "placement": { "mode": "smart" },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Pages and files are served by Cloudflare itself (free, unlimited, no Worker run).
+    // Only these paths wake the Worker.
+    "run_worker_first": ["/p/*", "/__halo/unlock", "/__halo/blocked", "/__halo/adblock", "/__halo/preconnect*", "/__halo/preload*", "/__halo/warm*"]
+  },
+  // Per-visitor limits (Cloudflare's Rate Limiting binding). Raise or lower to taste.
+  "ratelimits": [
+    { "name": "LIMITER", "namespace_id": "1001", "simple": { "limit": 600, "period": 60 } },
+    { "name": "AUTH_LIMITER", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } }
+  ]
+}

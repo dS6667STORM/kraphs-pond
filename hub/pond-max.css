@@ -1,0 +1,38 @@
+/* Karph's Pond: "max" layer. Loaded after frog-polish.css; only adds, never changes the hub's logic. */
+
+/* Speed: the browser skips layout and paint for cards that are off screen (big win with 77k games). */
+.game-card, .app-card, .cloud-card { content-visibility: auto; contain-intrinsic-size: auto 190px; }
+
+/* Images fade in once decoded, over a soft shimmer, instead of popping in. */
+.game-art, .game-card img { background: linear-gradient(100deg, rgba(20,62,36,.5) 30%, rgba(60,130,80,.35) 50%, rgba(20,62,36,.5) 70%) 0 0 / 220% 100%; animation: pm-shimmer 1.4s linear infinite; }
+img.pm-loaded { animation: pm-fade .35s ease both; background: none; }
+.game-art:has(img.pm-loaded), .game-card:has(img.pm-loaded) .game-art { animation: none; }
+@keyframes pm-shimmer { to { background-position: -220% 0; } }
+@keyframes pm-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Soft drifting light behind everything (transform only, so it costs almost nothing). */
+body::before { content: ""; position: fixed; inset: -20%; z-index: 0; pointer-events: none; opacity: .5;
+  background: radial-gradient(40% 35% at 20% 25%, rgba(143,224,122,.16), transparent 70%), radial-gradient(35% 30% at 80% 70%, rgba(255,155,178,.09), transparent 70%);
+  animation: pm-drift 28s ease-in-out infinite alternate; will-change: transform; }
+@keyframes pm-drift { to { transform: translate3d(4%, -3%, 0) scale(1.08); } }
+html.pm-hidden *, html.pm-hidden *::before, html.pm-hidden *::after { animation-play-state: paused !important; }
+
+/* Search glows while you type. */
+.search-wrap:focus-within { filter: drop-shadow(0 0 22px rgba(143,224,122,.28)); }
+.search-input:focus { border-color: rgba(143,224,122,.7) !important; background: rgba(8,26,16,.95) !important; }
+/* Toasts glide in. */
+.toast { transition: transform .35s cubic-bezier(.34,1.56,.64,1), opacity .25s ease !important; }
+
+/* Back to top. */
+#pm-top { position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 40; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(176,240,150,.35);
+  background: linear-gradient(160deg, rgba(20,62,36,.85), rgba(6,24,15,.92)); color: #8fe07a; font-size: 20px; cursor: pointer; opacity: 0; transform: translateY(12px) scale(.9); pointer-events: none;
+  transition: opacity .25s, transform .3s cubic-bezier(.34,1.56,.64,1); box-shadow: 0 10px 28px rgba(0,10,5,.5); backdrop-filter: blur(12px); }
+#pm-top.show { opacity: 1; transform: none; pointer-events: auto; }
+
+/* Phones: bigger touch targets and notch-safe spacing. */
+@media (max-width: 700px) {
+  /* the left nav rail is 55px wide: keep content clear of it */
+  .app-shell { padding-left: calc(72px + env(safe-area-inset-left, 0px)) !important; padding-right: max(14px, env(safe-area-inset-right, 0px)) !important; }
+  .search-input { height: 52px; font-size: 16px; } /* 16px stops iOS zooming in on focus */
+}
+@media (prefers-reduced-motion: reduce) { body::before, .game-art, .game-card img { animation: none !important; } }

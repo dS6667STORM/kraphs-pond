@@ -1,0 +1,1878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#06150d" />
+<meta name="description" content="Karph's Education and Learning — a multi-source game and app collection." />
+<title>Karph's Education and Learning</title>
+<link rel="icon" type="image/png" href="/hub/media/2f457e83e4.png" />
+<style>
+:root {
+    --bg: #06150d;
+    --panel: rgba(10,34,20,.86);
+    --panel-2: rgba(16,46,26,.76);
+    --line: rgba(140,224,120,.24);
+    --muted: #91a9a7;
+    --text: #eef9f5;
+    --accent: #8fe07a;
+    --accent-soft: rgba(120,220,100,.15);
+    --radius: 13px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; min-height: 100%; background: var(--bg); color: var(--text); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  body { min-height: 100vh; overflow-x: hidden; }
+  button, input, select { font: inherit; }
+  button { color: inherit; }
+  #stars { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: .85; }
+  .noise { pointer-events:none; position:fixed; inset:0; z-index:0; opacity:.035; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E"); }
+  .app-shell { position: relative; z-index: 1; min-height: 100vh; padding: 1px 24px 85px; }
+  .topbar { position: sticky; top: 12px; z-index: 30; width: fit-content; max-width: calc(100vw - 24px); height: 52px; margin: 11px auto 0; padding: 0 13px; display:flex; align-items:center; gap: 7px; border:1px solid rgba(255,255,255,.065); border-radius: 13px; background: rgba(13,13,13,.91); backdrop-filter: blur(18px); box-shadow: 0 8px 30px rgba(0,0,0,.28); }
+  .brand-mark { width: 42px; height: 38px; display:grid; place-items:center; margin-right: 18px; border:0; background:transparent; color:var(--accent); cursor:pointer; border-radius:9px; }
+  .brand-mark svg { width:22px; height:22px; }
+  .nav-btn { width: 38px; height: 38px; display:grid; place-items:center; border:1px solid transparent; border-radius:9px; background:transparent; cursor:pointer; color:#e9e9e9; transition: .18s ease; position:relative; }
+  .nav-btn svg { width:21px; height:21px; stroke:currentColor; }
+  .nav-btn:hover { background:rgba(255,255,255,.09); border-color:rgba(255,255,255,.08); }
+  .nav-btn.active { color:var(--accent); background:var(--accent-soft); border-color:rgba(240,120,32,.28); }
+  .nav-btn[aria-label="Add"] { font-size:29px; font-weight:300; line-height:1; }
+  main { width:min(1120px, 100%); margin:0 auto; }
+  .page { display:none; animation:pageIn .28s ease both; }
+  .page.active { display:block; }
+  @keyframes pageIn { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
+  .home-page { min-height: calc(100vh - 160px); display:none; align-items:center; justify-content:center; padding:54px 0 36px; }
+  .home-page.active { display:flex; }
+  .hero { width:min(450px, 100%); text-align:center; margin-top:-20px; }
+  .hero h1 { font-size:31px; font-weight:650; letter-spacing:-1.25px; margin:0 0 34px; }
+  .hero h1 span { color:var(--accent); }
+  .search-wrap { position:relative; width:min(390px,100%); margin:0 auto; }
+  .search-input { width:100%; height:49px; padding:0 47px 0 19px; border:1px solid rgba(255,255,255,.105); outline:none; border-radius:30px; background:rgba(13,13,13,.86); text-align:center; color:#f3f3f3; font-size:14px; letter-spacing:.1px; transition:border .2s, background .2s; }
+  .search-input:focus { border-color:rgba(240,120,32,.55); background:#111; }
+  .search-input::placeholder { color:#777; }
+  .search-submit { position:absolute; right:7px; top:7px; width:35px; height:35px; border:0; border-radius:50%; background:transparent; color:#8e8e8e; display:grid; place-items:center; cursor:pointer; }
+  .search-submit:hover { color:var(--accent); background:var(--accent-soft); }
+  .discord-cta { display:inline-flex; align-items:center; justify-content:center; min-height:45px; padding:0 16px; margin:0 auto 20px; border:2px solid rgba(255,255,255,.22); border-radius:10px; background:rgba(28,28,28,.8); color:#f5f5f5; text-decoration:none; font-size:14px; transition:.18s; }
+  .discord-cta:hover { border-color:var(--accent); background:var(--accent-soft); }
+  .privacy { display:block; width:max-content; margin:auto; color:#8b9bd0; text-decoration:none; font-size:12px; }
+  .privacy:hover { color:#b8c4fa; text-decoration:underline; }
+  .page-heading { text-align:center; padding:14px 0 22px; }
+  .page-heading h2 { font-size:30px; font-weight:650; letter-spacing:-.8px; margin:0 0 7px; }
+  .page-heading p { color:#aaa; font-size:13px; margin:0; }
+  .page-search { width:min(390px,100%); margin:0 auto 22px; display:block; }
+  .game-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:11px; padding:0 0 34px; }
+  .game-card { min-width:0; border:1px solid rgba(255,255,255,.09); border-radius:10px; overflow:hidden; position:relative; background:#121212; cursor:pointer; transition:transform .18s ease,border-color .18s ease,filter .18s; aspect-ratio:1/1; padding:0; text-align:left; }
+  .game-card:hover { transform:translateY(-4px) scale(1.015); border-color:rgba(240,120,32,.62); filter:brightness(1.08); z-index:2; }
+  .game-art { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .game-art::before { content:""; position:absolute; width:68%; height:68%; border:2px solid rgba(255,255,255,.2); border-radius:50%; transform:rotate(-28deg) scaleX(1.28); }
+  .game-art::after { content:""; position:absolute; width:25%; height:25%; border-radius:50%; background:rgba(255,255,255,.16); filter:blur(12px); top:10%; right:8%; }
+  .game-art .shape { position:absolute; font-size:clamp(36px,5vw,70px); font-weight:900; line-height:1; color:rgba(255,255,255,.92); text-shadow:0 3px 15px rgba(0,0,0,.35); transform:rotate(-7deg); }
+  .game-art .art-name { position:absolute; left:8px; right:8px; bottom:8px; z-index:1; font-size:clamp(9px,1vw,12px); text-transform:uppercase; font-weight:850; text-shadow:0 2px 5px rgba(0,0,0,.9); letter-spacing:.45px; }
+  .game-card .play-hover { position:absolute; inset:0; z-index:3; display:grid; place-items:center; background:rgba(0,0,0,.5); opacity:0; transition:opacity .18s; }
+  .game-card:hover .play-hover { opacity:1; }
+  .play-hover span { width:42px; height:42px; border-radius:50%; display:grid; place-items:center; background:var(--accent); color:#17100a; }
+  .apps-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:11px; padding:0 0 35px; }
+  .app-card { aspect-ratio:1/1; border:1px solid rgba(255,255,255,.08); border-radius:9px; overflow:hidden; display:grid; place-items:center; text-decoration:none; position:relative; transition:transform .18s,border-color .18s; }
+  .app-card:hover { transform:translateY(-4px); border-color:rgba(255,255,255,.4); }
+  .app-card img { width:53%; height:53%; object-fit:contain; filter:drop-shadow(0 2px 4px rgba(0,0,0,.15)); }
+  .app-card .app-fallback { font-size:clamp(25px,4vw,50px); font-weight:850; letter-spacing:-2px; color:white; }
+  .app-card .app-label { position:absolute; bottom:7px; left:3px; right:3px; color:rgba(255,255,255,.83); font-size:10px; text-align:center; font-weight:650; text-shadow:0 1px 4px #000; }
+  .empty-state { display:none; text-align:center; color:#8d8d8d; padding:55px 10px; font-size:14px; }
+  .simple-content { max-width:700px; margin:0 auto; text-align:center; padding:12px 0 60px; }
+  .outline-btn { border:1px solid rgba(255,255,255,.2); background:rgba(17,17,17,.85); border-radius:8px; padding:10px 15px; color:#e8e8e8; cursor:pointer; font-size:13px; transition:.18s; }
+  .outline-btn:hover { border-color:var(--accent); background:var(--accent-soft); }
+  .credits { max-width:560px; margin:22px auto 0; color:#aaa; font-size:12px; line-height:1.9; }
+  .credits strong { color:#eee; font-weight:600; }
+  .credits a { color:#d2a071; text-decoration:none; }
+  .credits a:hover { text-decoration:underline; }
+  .bottom-bar { position:fixed; z-index:25; bottom:14px; left:50%; transform:translateX(-50%); height:47px; min-width:310px; padding:0 13px; border:1px solid rgba(255,255,255,.08); border-radius:12px; background:rgba(15,15,15,.91); backdrop-filter:blur(18px); display:flex; align-items:center; justify-content:space-between; gap:20px; box-shadow:0 6px 28px rgba(0,0,0,.3); }
+  .online { color:#bcbcbc; font-size:11px; white-space:nowrap; }
+  .bottom-actions { display:flex; align-items:center; gap:5px; }
+  .bottom-actions button { width:33px; height:33px; display:grid; place-items:center; border:0; border-radius:8px; background:transparent; color:#ddd; cursor:pointer; }
+  .bottom-actions button:hover { background:rgba(255,255,255,.09); color:var(--accent); }
+  .bottom-actions svg { width:19px; height:19px; }
+  .modal-backdrop { position:fixed; inset:0; z-index:100; display:none; align-items:center; justify-content:center; padding:20px; background:rgba(0,0,0,.72); backdrop-filter:blur(8px); }
+  .modal-backdrop.open { display:flex; animation:fade .16s ease; }
+  @keyframes fade { from{opacity:0}to{opacity:1} }
+  .modal { width:min(480px,100%); max-height:min(82vh,760px); overflow:auto; border:1px solid rgba(255,255,255,.13); border-radius:13px; background:#101010; padding:22px; box-shadow:0 24px 100px rgba(0,0,0,.58); }
+  .modal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+  .modal-head h3 { margin:0; font-size:18px; }
+  .modal-close { border:0; background:transparent; color:#999; cursor:pointer; font-size:24px; line-height:1; }
+  .modal-close:hover { color:white; }
+  .modal p { color:#aaa; font-size:13px; line-height:1.6; }
+  .form-field { display:grid; gap:7px; margin:13px 0; color:#bbb; font-size:12px; }
+  .form-field input,.form-field select { width:100%; height:40px; background:#090909; border:1px solid #303030; border-radius:8px; padding:0 11px; color:#eee; outline:none; }
+  .form-field input:focus,.form-field select:focus { border-color:var(--accent); }
+  .modal-action { width:100%; border:1px solid rgba(240,120,32,.5); background:var(--accent); color:#1a110b; border-radius:8px; padding:11px; font-weight:750; cursor:pointer; margin-top:7px; }
+  .modal-action:hover { filter:brightness(1.08); }
+  .settings-row { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:12px 0; border-bottom:1px solid rgba(255,255,255,.07); font-size:13px; color:#ddd; }
+  .settings-row input[type="range"] { width:130px; accent-color:var(--accent); }
+  .swatches { display:flex; gap:8px; }
+  .swatch { width:22px; height:22px; padding:0; border:2px solid rgba(255,255,255,.35); border-radius:50%; cursor:pointer; }
+  .swatch.selected { outline:2px solid white; outline-offset:2px; }
+  .game-detail-art { width:100%; height:145px; border-radius:9px; position:relative; overflow:hidden; margin-bottom:16px; }
+  .game-detail-art .shape { position:absolute; inset:0; display:grid; place-items:center; font-size:80px; font-weight:900; opacity:.9; }
+  .game-info-line { display:flex; justify-content:space-between; align-items:center; color:#888; font-size:11px; padding:6px 0 12px; }
+  .toast { position:fixed; z-index:150; bottom:76px; left:50%; transform:translate(-50%,10px); opacity:0; pointer-events:none; background:#1b1b1b; border:1px solid rgba(255,255,255,.12); color:#eee; padding:10px 14px; border-radius:8px; font-size:12px; transition:.2s; }
+  .toast.show { opacity:1; transform:translate(-50%,0); }
+  .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; scroll-behavior:auto !important; }
+  @media (max-width:900px) { .game-grid,.apps-grid { grid-template-columns:repeat(5,minmax(0,1fr)); } }
+  @media (max-width:620px) {
+    .app-shell { padding:1px 13px 85px; }
+    .topbar { top:8px; height:49px; margin-top:8px; }
+    .brand-mark { margin-right:5px; }
+    .nav-btn { width:34px; height:35px; }
+    .home-page { min-height:calc(100vh - 135px); padding-top:35px; }
+    .hero h1 { font-size:27px; margin-bottom:27px; }
+    .game-grid,.apps-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
+    .page-heading h2 { font-size:26px; }
+    .bottom-bar { min-width:270px; }
+  }
+  @media (max-width:360px) { .nav-btn { width:30px; } .brand-mark { width:30px; } .topbar { gap:3px; padding:0 7px; } }
+
+  .catalog-toolbar { width:min(560px,100%); margin:0 auto 9px; display:grid; grid-template-columns:minmax(0,1fr) 185px auto; gap:8px; align-items:center; }
+  .catalog-toolbar .page-search { width:100%; margin:0; }
+  .source-select { width:100%; height:49px; padding:0 12px; border:1px solid rgba(255,255,255,.105); border-radius:30px; background:rgba(13,13,13,.9); color:#ddd; outline:none; font-size:12px; }
+  .source-select:focus { border-color:rgba(240,120,32,.55); }
+  .refresh-catalog { height:43px; white-space:nowrap; }
+  .catalog-detail { min-height:20px; margin:0 auto 16px; text-align:center; color:#777; font-size:11px; line-height:1.5; }
+  .game-grid { grid-template-columns:repeat(auto-fill,minmax(142px,1fr)); gap:12px; }
+  .game-card { aspect-ratio:1.18 / 1; border-radius:9px; }
+  .game-card .catalog-thumb { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#181818; }
+  .game-card .game-art { background:linear-gradient(145deg,var(--art-a,#313131),var(--art-b,#151515)); }
+  .game-card .game-art::before { border-color:rgba(255,255,255,.12); }
+  .game-card .game-art::after { display:none; }
+  .game-card .shape { font-size:clamp(35px,4vw,58px); }
+  .game-card .art-name { bottom:11px; font-size:11px; }
+  .game-card.has-thumb .game-art { background:transparent; }
+  .game-card.has-thumb .game-art::before { display:none; }
+  .game-card .game-source-pill { position:absolute; z-index:2; top:8px; left:8px; max-width:calc(100% - 16px); padding:5px 7px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; border:1px solid rgba(255,255,255,.15); border-radius:5px; background:rgba(8,8,8,.78); color:#eee; font-size:9px; letter-spacing:.045em; backdrop-filter:blur(8px); }
+  .game-card .game-source-pill.multi { border-color:rgba(240,120,32,.55); color:#ffd2a9; background:rgba(50,25,8,.88); }
+  .game-card .game-source-pill[hidden] { display:none; }
+  .game-card .play-hover { background:rgba(0,0,0,.43); }
+  .game-card .play-hover span { box-shadow:0 3px 20px rgba(0,0,0,.35); }
+  .load-more-wrap { display:flex; justify-content:center; padding:4px 0 38px; }
+  .load-more-wrap[hidden] { display:none; }
+  .load-more-wrap button { min-width:160px; }
+  .source-choice-list { display:grid; gap:9px; margin-top:15px; }
+  .source-choice { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:13px 14px; width:100%; text-align:left; border:1px solid rgba(240,120,32,.28); border-radius:8px; background:#17130f; color:#f5f0eb; cursor:pointer; transition:.16s; }
+  .source-choice:hover { border-color:var(--accent); background:var(--accent-soft); transform:translateY(-1px); }
+  .source-choice strong { display:block; font-size:13px; font-weight:700; }
+  .source-choice small { display:block; margin-top:4px; color:#999; font-size:10px; overflow-wrap:anywhere; }
+  .source-choice .choice-arrow { color:var(--accent); font-size:18px; flex:none; }
+  .multi-intro { margin:0 0 7px; }
+  .catalog-warnings { color:#b38b68; }
+  @media(max-width:680px) {
+    .catalog-toolbar { grid-template-columns:1fr 1fr; }
+    .catalog-toolbar .page-search { grid-column:1 / -1; }
+    .catalog-toolbar .refresh-catalog { width:100%; }
+    .game-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
+    .game-card { aspect-ratio:1 / 1.08; }
+  }
+  @media(max-width:390px) { .game-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+
+
+.modal.settings-modal { width:min(1860px,calc(100vw - 24px)); max-height:calc(100vh - 24px); padding:14px; border:0; border-radius:14px; background:rgba(9,5,6,.96); box-shadow:0 20px 90px rgba(0,0,0,.72); }
+.modal.settings-modal .modal-head { margin:0 3px 12px; }
+.modal.settings-modal .modal-head h3 { color:#fff; font-size:17px; text-transform:lowercase; letter-spacing:.02em; }
+.modal.settings-modal .modal-close { color:#f4dada; }
+.settings-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.settings-card { min-width:0; min-height:330px; padding:30px 20px 22px; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:16px; border:2px solid var(--line); border-radius:12px; background:color-mix(in srgb,var(--accent) 8%,rgba(37,16,17,.88)); text-align:center; }
+.settings-card h3 { margin:5px 0 17px; font-size:clamp(17px,1.5vw,24px); line-height:1.15; font-weight:650; text-transform:lowercase; color:#faf5f5; }
+.settings-select,.settings-input { width:min(260px,100%); height:58px; border:1px solid rgba(255,255,255,.08); border-radius:999px; outline:none; background:#080808; color:#f5f5f5; padding:0 20px; text-align:center; font-size:15px; font-weight:600; box-shadow:0 8px 20px rgba(0,0,0,.18); }
+.settings-select:focus,.settings-input:focus { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent-soft),0 0 18px var(--accent-soft); }
+.settings-input { background:rgba(26,0,3,.82); border-color:rgba(140,0,0,.15); }
+.settings-input::placeholder { color:#777; }
+.settings-actions { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:16px; margin-top:6px; }
+.settings-action { min-height:66px; padding:12px 15px; border:5px solid color-mix(in srgb,var(--accent) 12%,#200000); border-radius:14px; background:#230204; color:#fff; font-size:15px; cursor:pointer; transition:background .16s,border-color .16s,transform .16s; }
+.settings-action:hover { transform:translateY(-2px); border-color:var(--accent); background:color-mix(in srgb,var(--accent) 24%,#210303); }
+.settings-action.selected { border-color:color-mix(in srgb,var(--accent) 60%,#3b0303); background:color-mix(in srgb,var(--accent) 27%,#1c0303); box-shadow:0 0 16px var(--accent-soft); }
+.settings-action.wide { min-height:56px; min-width:210px; }
+.settings-hint,.settings-state,.settings-description { max-width:320px; margin:2px auto 0; color:#cbbfc0; font-size:12px; line-height:1.55; }
+.settings-state { color:color-mix(in srgb,var(--accent) 62%,#fff); text-transform:uppercase; font-size:10px; letter-spacing:.12em; }
+.settings-description { margin-top:0; }
+.settings-footnote { margin:13px 3px 0; text-align:center; color:#877577; font-size:10px; }
+.modal.debug-modal { width:min(700px,100%); }
+.debug-overview { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+.debug-overview>div { display:grid; gap:7px; padding:13px; border:1px solid var(--line); border-radius:8px; background:var(--panel); }
+.debug-overview small { color:#aaa; font-size:10px; text-transform:uppercase; letter-spacing:.08em; }
+.debug-overview strong { font-size:22px; }
+.debug-subtitle { margin:18px 0 7px!important; color:var(--accent)!important; text-transform:uppercase; letter-spacing:.1em; font-weight:700; font-size:10px!important; }
+.debug-source-list { max-height:210px; overflow:auto; border:1px solid rgba(255,255,255,.08); border-radius:8px; padding:0 12px; }
+.debug-source { display:flex; justify-content:space-between; gap:15px; padding:8px 0; border-bottom:1px solid rgba(255,255,255,.06); color:#cfcfcf; font-size:12px; }
+.debug-source:last-child { border-bottom:0; }
+.app-card { border-color:var(--line); background:color-mix(in srgb,var(--app-tint,#45121b) 35%,#101010); color:white; padding:0; cursor:pointer; }
+.app-card .app-thumb { width:100%; height:100%; object-fit:cover; }
+.app-card .app-fallback { display:grid; place-items:center; width:62%; height:62%; border:1px solid var(--line); border-radius:18px; background:color-mix(in srgb,var(--app-tint,#45121b) 60%,#080808); color:#fff; font-size:clamp(24px,4vw,48px); font-weight:800; }
+.app-card .app-label { bottom:9px; font-size:11px; }
+.app-card .app-source-pill { position:absolute; z-index:3; top:8px; left:8px; max-width:calc(100% - 16px); overflow:hidden; white-space:nowrap; text-overflow:ellipsis; padding:5px 7px; border:1px solid rgba(255,255,255,.15); border-radius:5px; background:rgba(0,0,0,.72); color:#eee; font-size:9px; letter-spacing:.04em; }
+.app-card .app-source-pill.multi { border-color:var(--accent); color:#fff; background:color-mix(in srgb,var(--accent) 24%,#090909); }
+body.mobile-sizer .app-shell { width:min(430px,100%); min-height:100vh; margin:0 auto; border-left:1px solid var(--line); border-right:1px solid var(--line); padding-left:15px; padding-right:15px; }
+body.mobile-sizer .topbar { width:fit-content; max-width:100%; }
+body.mobile-sizer main { width:100%; }
+body.mobile-sizer .game-grid,body.mobile-sizer .apps-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+body.mobile-sizer .bottom-bar { width:min(390px,calc(100% - 24px)); min-width:0; }
+#stars { display:block; }
+@media(max-width:1000px){ .settings-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:580px){ .modal.settings-modal { padding:10px; max-height:calc(100vh - 12px); width:calc(100vw - 12px); } .settings-grid { grid-template-columns:1fr; } .settings-card { min-height:220px; } .debug-overview { grid-template-columns:repeat(2,1fr); } }
+
+
+
+.karph-watermark{position:fixed;right:18px;bottom:16px;z-index:24;pointer-events:none;user-select:none;background:transparent;color:rgba(255,255,255,.055);font-size:clamp(22px,3vw,36px);font-weight:800;letter-spacing:.16em;text-transform:uppercase;line-height:1;text-shadow:none;mix-blend-mode:screen}
+@media(max-width:580px){.karph-watermark{right:10px;bottom:72px;font-size:20px}}
+
+
+
+
+html { background:#061115; }
+body {
+  background:#061115;
+  color:#edf7f3;
+  background-image:linear-gradient(145deg,#061115 0%,#081d20 48%,#071419 100%);
+}
+body::before {
+  content:""; position:fixed; inset:-12%; z-index:0; pointer-events:none;
+  opacity:var(--pond-intensity,.78);
+  background:
+    radial-gradient(ellipse at 12% 16%,rgba(93,181,157,.22),transparent 29%),
+    radial-gradient(ellipse at 88% 22%,rgba(62,126,151,.19),transparent 32%),
+    radial-gradient(ellipse at 48% 100%,rgba(35,118,110,.23),transparent 42%),
+    radial-gradient(ellipse at 62% 52%,rgba(36,75,91,.18),transparent 37%);
+  filter:blur(8px) saturate(112%);
+  animation:pondDrift 28s ease-in-out infinite alternate;
+}
+body::after {
+  content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+  opacity:.5;
+  background:repeating-radial-gradient(ellipse at 50% 112%,transparent 0 45px,rgba(132,205,191,.045) 46px 47px,transparent 48px 91px);
+  mask-image:linear-gradient(transparent 30%,#000 100%);
+  animation:waterRings 30s ease-in-out infinite alternate;
+}
+@keyframes pondDrift { from{transform:translate3d(-1.2%,.4%,0) scale(1)} to{transform:translate3d(1.2%,-.8%,0) scale(1.045)} }
+@keyframes waterRings { from{background-position:0 0;opacity:.28} to{background-position:0 -36px;opacity:.58} }
+#stars { z-index:1; opacity:.92; mix-blend-mode:screen; }
+.noise { z-index:1; opacity:.018; }
+.app-shell { z-index:2; }
+.topbar {
+  border:1px solid rgba(150,218,204,.18);
+  border-radius:17px;
+  background:rgba(5,19,22,.66);
+  backdrop-filter:blur(24px) saturate(130%);
+  box-shadow:0 18px 55px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.035);
+}
+.brand-mark { color:#a4e8d3; }
+.nav-btn { color:#b8cbc7; }
+.nav-btn:hover { background:rgba(133,210,190,.08); border-color:rgba(133,210,190,.13); }
+.nav-btn.active { color:#b6f1dd; background:rgba(95,183,157,.12); border-color:rgba(133,220,196,.25); }
+.hero { margin-top:-10px; }
+.hero h1 {
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:clamp(46px,7vw,76px);
+  letter-spacing:-2.7px;
+  font-weight:500;
+  margin-bottom:10px;
+  text-shadow:0 12px 50px rgba(79,175,150,.13);
+}
+.hero h1 span { color:#a4dfce; font-style:italic; }
+.hero::after {
+  content:"A QUIET PLACE TO PLAY";
+  display:block; margin:0 auto 32px;
+  color:rgba(180,220,210,.47); font-size:9px; font-weight:700;
+  letter-spacing:.34em;
+}
+.search-input {
+  height:54px; border-radius:15px; text-align:left;
+  border:1px solid rgba(153,218,201,.19);
+  background:rgba(7,25,28,.78); color:#effbf6;
+  box-shadow:inset 0 1px rgba(255,255,255,.03),0 14px 36px rgba(0,0,0,.18);
+}
+.search-input:focus { border-color:rgba(157,231,209,.57); background:rgba(9,31,33,.93); }
+.search-input::placeholder { color:#718b86; }
+.search-submit { top:9px; color:#8caaa1; }
+.search-submit:hover { color:#c5f1e2; background:rgba(122,205,180,.12); }
+.discord-cta {
+  border:1px solid rgba(153,218,201,.25); border-radius:13px;
+  background:rgba(13,44,43,.7); color:#d8f3e9;
+}
+.discord-cta:hover { border-color:#a4e8d3; background:rgba(100,183,155,.15); }
+.privacy { color:#8ebaae; }
+.page-heading h2 { font-family:Georgia,"Times New Roman",serif; font-weight:500; letter-spacing:-.7px; font-size:36px; }
+.page-heading p { color:#86a29c; }
+.catalog-detail { color:#78938d; }
+.game-card,.app-card,.partner-card {
+  border-radius:13px; border-color:rgba(147,213,197,.16);
+  box-shadow:0 10px 28px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.025);
+}
+.game-card { background:#0b1a1c; }
+.game-card:hover { border-color:rgba(145,224,199,.58); box-shadow:0 15px 34px rgba(0,0,0,.3),0 0 25px rgba(78,176,146,.09); }
+.game-card .game-art { background:linear-gradient(145deg,var(--art-a,#315c59),var(--art-b,#0b1a1c)); }
+.game-card .game-source-pill.multi { border-color:rgba(151,225,198,.45); color:#c9f4e4; background:rgba(9,43,37,.88); }
+.source-choice { border-color:rgba(144,215,192,.2); background:rgba(9,30,31,.9); }
+.source-choice:hover { border-color:#a4e8d3; background:rgba(69,143,119,.18); }
+.source-choice .choice-arrow { color:#a4e8d3; }
+.app-card { background:color-mix(in srgb,var(--app-tint,#315d58) 28%,#0b1a1c); }
+.app-card .app-fallback { border-radius:14px; background:color-mix(in srgb,var(--app-tint,#315d58) 55%,#071416); }
+.outline-btn { border-color:rgba(148,213,197,.2); background:rgba(9,29,31,.76); color:#c6dfd7; border-radius:11px; }
+.outline-btn:hover { border-color:#9be1cc; background:rgba(100,176,149,.13); }
+.bottom-bar {
+  border-color:rgba(147,213,197,.16); border-radius:16px;
+  background:rgba(5,20,23,.76); backdrop-filter:blur(24px) saturate(135%);
+  box-shadow:0 14px 45px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.04);
+}
+.bottom-actions button:hover { color:#b4efd9; background:rgba(133,210,190,.09); }
+.modal-backdrop { background:rgba(2,10,12,.76); backdrop-filter:blur(13px); }
+.modal {
+  border:1px solid rgba(146,214,197,.18); border-radius:16px;
+  background:linear-gradient(150deg,rgba(11,34,35,.98),rgba(6,19,23,.98));
+  box-shadow:0 25px 100px rgba(0,0,0,.62),inset 0 1px rgba(255,255,255,.04);
+}
+.form-field input,.form-field select { background:#07181b; border-color:rgba(146,214,197,.18); }
+.modal-action { border:1px solid rgba(150,225,202,.35); background:#a1ddc8; color:#08201b; border-radius:10px; }
+.toast { background:rgba(7,27,29,.95); border-color:rgba(150,225,202,.22); }
+.karph-watermark { color:rgba(215,248,238,.045); }
+.settings-modal { background:rgba(5,19,22,.98)!important; }
+.settings-card {
+  min-height:260px; padding:26px 18px 20px;
+  border:1px solid rgba(145,218,198,.18);
+  border-radius:14px;
+  background:linear-gradient(155deg,rgba(16,50,47,.66),rgba(7,24,28,.88));
+  box-shadow:inset 0 1px rgba(255,255,255,.035),0 12px 28px rgba(0,0,0,.13);
+}
+.settings-card h3 { color:#e7f5ef; font-family:Georgia,"Times New Roman",serif; font-weight:500; text-transform:none; letter-spacing:.015em; }
+.settings-select,.settings-input {
+  border-radius:12px; height:49px; background:rgba(5,21,24,.96);
+  border:1px solid rgba(144,213,194,.2); color:#dff4eb;
+  box-shadow:none; text-align:left;
+}
+.settings-input { background:rgba(3,16,18,.85); }
+.settings-actions { gap:9px; }
+.settings-action {
+  min-height:46px; padding:9px 13px; border:1px solid rgba(134,211,188,.19);
+  border-radius:10px; background:rgba(6,26,27,.95); color:#cfe9df;
+  font-size:12px;
+}
+.settings-action:hover { border-color:#9be1c9; background:rgba(91,165,137,.2); }
+.settings-action.selected { border-color:#91d6c2; background:rgba(102,190,157,.2); box-shadow:0 0 18px rgba(89,188,151,.1); color:#e4fff4; }
+.settings-hint,.settings-state,.settings-description { color:#94b4aa; }
+.settings-state { color:#9be2c9; }
+.settings-footnote { color:#6e9088; }
+.settings-control { width:min(285px,100%); text-align:left; }
+.settings-range { width:min(285px,100%); accent-color:#91d6c2; }
+.settings-range-row { display:flex; justify-content:space-between; width:min(285px,100%); color:#91b0a7; font-size:11px; }
+.settings-mini-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+.settings-mini-actions .settings-action { min-height:42px; }
+.settings-footnote { line-height:1.6; }
+
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation-duration:.001ms!important; transition-duration:.001ms!important; scroll-behavior:auto!important; }
+@media(max-width:1000px){ .settings-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:580px){ .settings-card { min-height:220px; } }
+
+
+
+
+
+.app-shell { padding: 1px clamp(18px,5vw,76px) 105px; }
+main { width: min(1280px,100%); }
+.top-hover-zone,.bottom-hover-zone {
+  position:fixed; left:50%; transform:translateX(-50%); width:min(390px,100vw);
+  pointer-events:auto; z-index:78;
+}
+.top-hover-zone { top:0; height:22px; }
+.bottom-hover-zone { bottom:0; height:22px; }
+.topbar {
+  position:fixed !important; top:10px; left:50%; margin:0 !important;
+  transform:translate(-50%,calc(-100% - 18px)); opacity:0; pointer-events:none;
+  z-index:80; transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .22s ease;
+  border-radius:15px; background:rgba(6,21,24,.92);
+}
+.top-hover-zone:hover ~ .app-shell .topbar,
+.app-shell .topbar:hover,
+.app-shell .topbar:focus-within {
+  transform:translate(-50%,0); opacity:1; pointer-events:auto;
+}
+.bottom-bar {
+  bottom:10px; transform:translate(-50%,calc(100% + 20px)); opacity:0;
+  pointer-events:none; z-index:80;
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .22s ease;
+}
+.bottom-hover-zone:hover + .bottom-bar,
+.bottom-bar:hover,.bottom-bar:focus-within {
+  transform:translate(-50%,0); opacity:1; pointer-events:auto;
+}
+
+
+.home-page.active {
+  min-height:calc(100vh - 30px); padding:clamp(76px,11vh,130px) 0 70px;
+  align-items:flex-start; justify-content:flex-start;
+}
+.hero {
+  position:relative; width:min(1120px,100%); margin:0 auto; text-align:left;
+  display:grid; grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr);
+  grid-template-areas:
+    "title visual"
+    "kicker visual"
+        "search visual"
+    "privacy cta";
+  column-gap:clamp(28px,5vw,74px); row-gap:15px; align-items:start;
+}
+.hero::before {
+  content:""; grid-area:visual; grid-column:2; grid-row:1 / span 3;
+  min-height:440px; width:100%; align-self:stretch; border-radius:34px 34px 34px 9px;
+  border:1px solid rgba(156,224,207,.17);
+  background:
+    radial-gradient(circle at 52% 46%,rgba(147,223,200,.2) 0 2px,transparent 3px),
+    radial-gradient(circle at 52% 46%,transparent 0 19%,rgba(150,227,207,.23) 19.2% 19.5%,transparent 19.8% 31%,rgba(150,227,207,.15) 31.2% 31.5%,transparent 31.8% 45%,rgba(150,227,207,.09) 45.2% 45.5%,transparent 45.8%),
+    radial-gradient(ellipse at 70% 26%,rgba(93,183,162,.19),transparent 42%),
+    radial-gradient(ellipse at 26% 82%,rgba(53,119,132,.23),transparent 43%),
+    linear-gradient(150deg,rgba(17,53,53,.48),rgba(5,20,25,.45));
+  box-shadow:inset 0 1px rgba(255,255,255,.05),0 30px 90px rgba(0,0,0,.2);
+  backdrop-filter:blur(5px); position:relative;
+}
+.hero::after {
+  content:"FIELD NOTE  /  001     ·     DEEP WATER";
+  display:block; position:absolute; right:24px; bottom:22px; z-index:1;
+  color:rgba(194,229,216,.47); font-size:9px; font-weight:700; letter-spacing:.2em;
+}
+.hero h1 { grid-area:title; margin:0; font-family:Georgia,"Times New Roman",serif; font-size:clamp(56px,7.4vw,94px); line-height:.96; letter-spacing:-3.8px; font-weight:500; }
+.hero h1 span { color:#a9e6d2; font-style:italic; }
+.hero-kicker { grid-area:kicker; margin:0; color:#8eaaa2; font-size:14px; letter-spacing:.025em; }
+.search-wrap { grid-area:search; width:min(500px,100%); margin:0; }
+.search-input { height:54px; border-radius:12px; text-align:left; padding-left:17px; }
+.discord-cta { grid-area:cta; justify-self:start; align-self:center; margin:0; min-height:48px; border-radius:11px; }
+.privacy { grid-area:privacy; justify-self:start; margin:0; align-self:center; }
+
+
+.page-heading { text-align:left; padding:38px 0 23px; }
+.page-heading h2 { font-size:clamp(34px,4vw,48px); letter-spacing:-1.4px; }
+.page-heading p { max-width:560px; line-height:1.65; }
+.catalog-toolbar { width:min(740px,100%); margin:0 0 12px; }
+.page-search { margin-left:0; margin-right:0; }
+.game-grid,.apps-grid { grid-template-columns:repeat(auto-fill,minmax(155px,1fr)); gap:14px; }
+.game-card,.app-card { border-radius:16px 16px 16px 5px; aspect-ratio:1.12/1; }
+.game-card:hover,.app-card:hover { transform:translateY(-5px); }
+.simple-content { max-width:none; text-align:left; }
+
+
+.modal.settings-modal {
+  width:min(1180px,calc(100vw - 28px)); max-height:calc(100vh - 28px);
+  padding:22px; border:1px solid rgba(150,220,205,.2); border-radius:22px;
+  background:rgba(5,17,21,.98)!important;
+}
+.modal.settings-modal .modal-head { padding:3px 4px 14px; border-bottom:1px solid rgba(149,220,201,.13); margin-bottom:16px; }
+.modal.settings-modal .modal-head h3 { font-size:24px; letter-spacing:-.04em; text-transform:none; }
+.settings-grid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:12px; }
+.settings-card {
+  grid-column:span 6; min-height:225px; padding:22px; align-items:flex-start;
+  justify-content:flex-start; text-align:left; gap:12px;
+  border:1px solid rgba(145,218,198,.15); border-radius:17px 17px 17px 6px;
+  background:linear-gradient(145deg,rgba(16,48,47,.62),rgba(6,23,28,.94));
+}
+.settings-card:nth-child(3),.settings-card:nth-child(8),.settings-card:nth-child(9) { grid-column:span 6; }
+.settings-card:nth-child(5),.settings-card:nth-child(6),.settings-card:nth-child(7) { grid-column:span 4; }
+.settings-card:nth-child(10) { grid-column:span 12; min-height:145px; }
+.settings-card h3 { margin:0 0 5px; font-size:18px; }
+.settings-actions,.settings-mini-actions { justify-content:flex-start; }
+.settings-hint,.settings-state,.settings-description { margin:0; text-align:left; }
+.settings-select,.settings-input { width:min(320px,100%); }
+.settings-range,.settings-range-row { width:min(360px,100%); }
+.settings-footnote { text-align:left; margin:14px 3px 0; }
+
+@media(max-width:850px) {
+  .hero { grid-template-columns:minmax(0,1fr) minmax(220px,.8fr); column-gap:24px; }
+  .hero::before { min-height:390px; }
+  .settings-card:nth-child(5),.settings-card:nth-child(6),.settings-card:nth-child(7) { grid-column:span 6; }
+}
+@media(max-width:650px) {
+  .app-shell { padding:1px 15px 90px; }
+  .home-page.active { padding-top:64px; }
+  .hero { grid-template-columns:minmax(0,1fr); grid-template-areas:"title" "kicker" "visual" "search" "cta" "privacy"; row-gap:14px; }
+  .hero::before { grid-area:visual; grid-column:1; grid-row:auto; min-height:240px; border-radius:24px 24px 24px 6px; }
+  .hero::after { right:15px; bottom:14px; }
+  .hero h1 { font-size:clamp(49px,13vw,70px); letter-spacing:-2.5px; }
+  .discord-cta { align-self:start; }
+  .page-heading { padding-top:30px; }
+  .catalog-toolbar { grid-template-columns:1fr 1fr; }
+  .catalog-toolbar .page-search { grid-column:1 / -1; }
+  .catalog-toolbar .refresh-catalog { width:100%; }
+  .game-grid,.apps-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .settings-card,.settings-card:nth-child(n) { grid-column:span 12; min-height:unset; }
+  .modal.settings-modal { padding:15px; }
+  .topbar { max-width:calc(100vw - 20px); gap:4px; }
+}
+@media(hover:none) {
+  .topbar { top:8px; transform:translateX(-50%); opacity:1; pointer-events:auto; }
+  .bottom-bar { transform:translateX(-50%); opacity:1; pointer-events:auto; }
+  .top-hover-zone,.bottom-hover-zone { display:none; }
+}
+
+
+
+.top-hover-zone {
+  position:fixed; left:0; top:0; bottom:0; width:18px; height:100vh;
+  transform:none; z-index:79; pointer-events:auto;
+}
+.app-shell { padding:1px clamp(16px,3.4vw,52px) 100px clamp(86px,8vw,122px); }
+main { width:min(1420px,100%); margin:0 auto; }
+.topbar {
+  position:fixed !important; left:12px; top:50%; right:auto; bottom:auto;
+  width:62px; height:auto; max-width:none; margin:0 !important; padding:10px 8px;
+  display:flex; flex-direction:column; gap:9px; border-radius:17px;
+  transform:translate(calc(-100% - 22px),-50%); opacity:0; pointer-events:none;
+  background:rgba(6,21,24,.92); border:1px solid rgba(149,220,205,.19);
+  box-shadow:0 16px 46px rgba(0,0,0,.24); transition:transform .26s cubic-bezier(.2,.8,.2,1),opacity .2s ease;
+}
+.top-hover-zone:hover ~ .app-shell .topbar,
+.app-shell .topbar:hover,.app-shell .topbar:focus-within {
+  transform:translate(0,-50%); opacity:1; pointer-events:auto;
+}
+.brand-mark { width:42px; height:42px; margin:0 auto 7px; border:1px solid rgba(145,218,198,.16); border-radius:12px; background:rgba(145,218,198,.06); }
+.brand-mark svg { width:21px; height:21px; }
+.nav-btn { width:44px; height:44px; margin:0 auto; border-radius:12px; }
+.nav-btn svg { width:20px; height:20px; }
+.home-page.active { min-height:calc(100vh - 22px); padding:clamp(60px,10vh,112px) 0 74px; align-items:center; justify-content:center; }
+.hero { width:min(1120px,100%); margin:0 auto; grid-template-areas:"title visual" "kicker visual" "search visual" "privacy cta"; }
+.hero::before { border-radius:24px 24px 24px 6px; grid-row:1 / span 3; }
+.hero h1 { letter-spacing:-3.2px; }
+.discord-cta { grid-area:cta; justify-self:start; }
+.catalog-toolbar { display:grid; grid-template-columns:minmax(220px,1fr) minmax(170px,.55fr) auto auto; gap:10px; align-items:center; }
+.catalog-toolbar .page-search { width:100%; min-width:0; margin:0; }
+.catalog-toolbar .source-select { width:100%; min-width:0; }
+.catalog-toolbar .refresh-catalog { width:auto; }
+.game-grid,.apps-grid { grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:15px; }
+.game-card,.app-card { aspect-ratio:1.16/1; border-radius:15px 15px 15px 5px; }
+.page-heading { display:flex; align-items:end; justify-content:space-between; flex-wrap:wrap; gap:10px 24px; padding:42px 0 24px; }
+.page-heading h2 { margin-bottom:0; }
+.page-heading p { margin:0; }
+.bottom-bar { left:auto; right:18px; bottom:14px; transform:translateY(calc(100% + 20px)); }
+.bottom-hover-zone { left:auto; right:22px; transform:none; width:170px; }
+.bottom-hover-zone:hover + .bottom-bar,.bottom-bar:hover,.bottom-bar:focus-within { transform:translateY(0); }
+@media(max-width:850px) {
+  .app-shell { padding-left:82px; padding-right:22px; }
+  .catalog-toolbar { grid-template-columns:1fr 1fr; }
+  .catalog-toolbar .page-search { grid-column:1/-1; }
+  .catalog-toolbar .refresh-catalog { width:100%; }
+}
+@media(max-width:650px) {
+  .app-shell { padding:1px 15px 88px; }
+  .top-hover-zone { left:0; width:15px; }
+  .topbar { left:8px; width:55px; padding:8px 5px; }
+  .brand-mark { width:39px; height:39px; }
+  .nav-btn { width:41px; height:41px; }
+  .home-page.active { padding-top:55px; }
+  .hero { grid-template-columns:1fr; grid-template-areas:"title" "kicker" "visual" "search" "cta" "privacy"; row-gap:13px; }
+  .hero::before { grid-area:visual; grid-column:1; grid-row:auto; min-height:220px; }
+  .discord-cta { align-self:start; }
+  .catalog-toolbar { grid-template-columns:1fr 1fr; }
+  .catalog-toolbar .page-search { grid-column:1/-1; }
+  .catalog-toolbar .refresh-catalog { width:100%; }
+  .game-grid,.apps-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .page-heading { display:block; padding-top:30px; }
+  .page-heading p { margin-top:8px; }
+  .bottom-bar { right:10px; }
+}
+@media(hover:none) {
+  .topbar { left:50%; top:8px; width:auto; height:52px; max-width:calc(100vw - 16px); padding:0 10px; flex-direction:row; transform:translate(-50%,0); opacity:1; pointer-events:auto; }
+  .brand-mark { margin:0 7px 0 0; width:40px; height:40px; }
+  .nav-btn { margin:0; width:38px; height:38px; }
+  .top-hover-zone { display:none; }
+  .bottom-bar { transform:translateY(0); opacity:1; pointer-events:auto; }
+  .bottom-hover-zone { display:none; }
+  .home-page.active { padding-top:88px; }
+}
+
+
+
+
+.home-page.active {
+  display:flex; min-height:calc(100vh - 26px); padding:clamp(64px,10vh,108px) 0 76px;
+  align-items:center; justify-content:center;
+}
+.hero {
+  width:min(590px,100%); margin:0 auto; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:0; text-align:center;
+}
+.hero::before,.hero::after { display:none !important; content:none !important; }
+.hero h1 {
+  order:0; margin:0 0 12px; font-family:Georgia,"Times New Roman",serif;
+  font-size:clamp(68px,9vw,104px); line-height:.98; letter-spacing:-4px;
+  font-weight:500; text-align:center;
+}
+.hero h1 span { color:#a4dfce; font-style:italic; }
+.hero-kicker { display:none !important; }
+.discord-cta {
+  order:1; min-height:0; margin:0 0 36px; padding:0; border:0;
+  border-radius:0; background:transparent; box-shadow:none;
+  color:#9fcbbb; font-family:Georgia,"Times New Roman",serif;
+  font-size:15px; font-style:italic; letter-spacing:.02em;
+}
+.discord-cta:hover { color:#d3f4e8; background:transparent; text-decoration:underline; }
+.search-wrap { order:2; width:min(560px,100%); margin:0 auto; }
+.search-input { height:54px; border-radius:13px; padding-right:50px; }
+.search-submit { right:8px; }
+.privacy { order:3; margin:18px auto 0; opacity:.58; }
+.topbar { left:12px !important; top:50% !important; transform:translate(calc(-100% - 22px),-50%) !important; }
+.top-hover-zone { left:0 !important; top:0 !important; bottom:0 !important; width:18px !important; height:100vh !important; }
+.top-hover-zone:hover ~ .app-shell .topbar,
+.app-shell .topbar:hover,.app-shell .topbar:focus-within { transform:translate(0,-50%) !important; }
+.bottom-bar { left:auto !important; right:18px !important; bottom:10px !important; transform:translateY(calc(100% + 20px)) !important; }
+.bottom-hover-zone { left:auto !important; right:22px !important; bottom:0 !important; width:170px !important; height:22px !important; transform:none !important; }
+.bottom-hover-zone:hover + .bottom-bar,.bottom-bar:hover,.bottom-bar:focus-within { transform:translateY(0) !important; }
+@media(max-width:650px) {
+  .home-page.active { min-height:calc(100vh - 30px); padding:70px 0 82px; }
+  .hero { width:min(560px,100%); }
+  .hero h1 { font-size:clamp(55px,14vw,78px); letter-spacing:-2.8px; }
+  .discord-cta { margin-bottom:28px; }
+  .top-hover-zone { width:15px !important; }
+  .topbar { left:8px !important; top:50% !important; }
+  .bottom-bar { right:10px !important; }
+}
+@media(hover:none) {
+  .topbar { left:50% !important; top:8px !important; width:auto !important; height:52px !important; max-width:calc(100vw - 16px) !important; padding:0 10px !important; flex-direction:row !important; transform:translate(-50%,0) !important; opacity:1 !important; pointer-events:auto !important; }
+  .brand-mark { margin:0 7px 0 0 !important; width:40px !important; height:40px !important; }
+  .nav-btn { margin:0 !important; width:38px !important; height:38px !important; }
+  .top-hover-zone,.bottom-hover-zone { display:none !important; }
+  .bottom-bar { transform:translateY(0) !important; opacity:1 !important; pointer-events:auto !important; }
+  .home-page.active { padding-top:88px; }
+}
+
+
+
+#pondVideoBackground {
+  position:fixed; inset:0; z-index:0; display:block;
+  width:100%; height:100%; object-fit:cover; object-position:center;
+  pointer-events:none; opacity:.78; filter:brightness(.68) saturate(.92) contrast(1.04);
+  background:#061115;
+}
+
+body::before { z-index:1 !important; opacity:calc(var(--pond-intensity,.78) * .5); }
+body::after { z-index:1 !important; opacity:.24; }
+#stars,.noise { z-index:2 !important; }
+.app-shell { position:relative; z-index:3 !important; }
+.top-hover-zone,.bottom-hover-zone { z-index:78; }
+.karph-watermark { z-index:90; }
+@media(prefers-reduced-motion:reduce) { #pondVideoBackground { filter:brightness(.68) saturate(.92); } }
+</style>
+
+<style id="karph-bottom-dock-overrides">
+  
+  .app-shell { padding-bottom: 105px !important; }
+  .bottom-hover-zone {
+    position:fixed !important; z-index:89 !important; left:0 !important; bottom:0 !important;
+    transform:none !important; width:100vw !important; height:22px !important; pointer-events:auto !important;
+  }
+  .bottom-bar {
+    position:fixed !important; z-index:90 !important; left:0 !important; bottom:0 !important;
+    width:100vw !important; min-width:0 !important; height:80px !important;
+    box-sizing:border-box !important; padding:10px 28px 9px !important; margin:0 !important;
+    transform:translateY(calc(100% + 2px)) !important; opacity:0 !important; pointer-events:none !important;
+    border:0 !important; border-top:1px solid rgba(143,205,187,.16) !important;
+    border-radius:0 !important; background:rgba(5,10,12,.91) !important;
+    backdrop-filter:blur(18px) saturate(115%) !important; -webkit-backdrop-filter:blur(18px) saturate(115%) !important;
+    box-shadow:0 -9px 36px rgba(0,0,0,.24) !important;
+    display:flex !important; align-items:center !important; justify-content:space-between !important;
+    transition:transform .25s ease,opacity .2s ease !important;
+  }
+  .bottom-hover-zone:hover + .bottom-bar,
+  .bottom-bar:hover,.bottom-bar:focus-within {
+    transform:translateY(0) !important; opacity:1 !important; pointer-events:auto !important;
+  }
+  .dock-meta { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:3px; min-width:0; color:rgba(230,236,232,.44); font-size:11px; line-height:1.2; letter-spacing:.035em; }
+  .dock-meta a { color:inherit; text-decoration:none; }
+  .dock-meta a:hover { color:rgba(229,245,238,.84); }
+  .dock-actions { display:flex; height:100%; align-items:center; justify-content:flex-end; gap:clamp(20px,3.2vw,52px); }
+  .dock-item { width:66px; min-width:54px; height:60px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:4px 3px; border:0; border-radius:7px; color:rgba(232,237,234,.58); background:transparent; cursor:pointer; transition:color .16s ease,background .16s ease; }
+  .dock-item svg { width:20px; height:20px; display:block; }
+  .dock-item span { font-size:10px; line-height:1; letter-spacing:.14em; font-weight:550; }
+  .dock-item:hover,.dock-item.active { color:var(--accent); background:rgba(255,255,255,.045); }
+  .dock-item:focus-visible { outline:1px solid var(--accent); outline-offset:2px; }
+  @media (max-width:620px) {
+    .bottom-bar { height:70px !important; padding:8px 12px !important; }
+    .dock-meta { font-size:9px; }
+    .dock-actions { gap:8px; }
+    .dock-item { width:54px; min-width:48px; height:56px; gap:5px; }
+    .dock-item svg { width:18px; height:18px; }
+    .dock-item span { font-size:8px; letter-spacing:.1em; }
+  }
+  @media (hover:none) {
+    .bottom-bar { transform:translateY(0) !important; opacity:1 !important; pointer-events:auto !important; }
+    .bottom-hover-zone { display:none !important; }
+  }
+</style>
+
+<style id="karph-video-only-dock-visible">
+  
+  html, body { background:transparent !important; background-image:none !important; }
+  body::before, body::after, .noise { display:none !important; content:none !important; background:none !important; animation:none !important; }
+  #pondVideoBackground { opacity:1 !important; filter:brightness(.72) saturate(.98) contrast(1.03) !important; }
+  .bottom-hover-zone { display:none !important; pointer-events:none !important; }
+</style>
+<style id="karph-home-only-transparent-dock">
+  
+  body.home-active .bottom-bar {
+    display:flex !important;
+    position:fixed !important; left:0 !important; right:0 !important; bottom:0 !important;
+    width:100% !important; min-width:0 !important; height:80px !important;
+    margin:0 !important; padding:10px 28px 9px !important; box-sizing:border-box !important;
+    transform:none !important; opacity:1 !important; pointer-events:auto !important;
+    background:transparent !important; background-color:transparent !important;
+    border:0 !important; border-radius:0 !important; box-shadow:none !important;
+    backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
+    z-index:80 !important;
+  }
+  body:not(.home-active) .bottom-bar { display:none !important; }
+  .bottom-hover-zone { display:none !important; }
+  @media(max-width:620px) {
+    body.home-active .bottom-bar { height:70px !important; padding:8px 12px !important; }
+  }
+</style>
+<style id="karph-frog-theme">
+.frog-badge{position:absolute;right:6px;top:6px;width:clamp(18px,2.4vw,26px);height:clamp(18px,2.4vw,26px);z-index:2;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));pointer-events:none}
+.frog-badge svg{width:100%;height:100%;display:block}
+.app-card{position:relative}
+.game-card.thumb-failed .game-art .shape{opacity:.85}
+.game-card,.app-card{transition:transform .18s ease,box-shadow .18s ease}
+.game-card:hover,.app-card:focus-visible,.game-card:focus-visible{transform:translateY(-3px) rotate(-.4deg);box-shadow:0 10px 26px rgba(40,140,50,.28)}
+.game-card:active,.app-card:active{transform:translateY(0) scale(.98)}
+.hero-kicker::after{content:" \1F438"}
+.noise{background-blend-mode:overlay}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:90px;pointer-events:none;z-index:0;background:radial-gradient(60px 14px at 12% 78%,rgba(120,220,100,.16),transparent 70%),radial-gradient(80px 16px at 47% 88%,rgba(90,190,90,.13),transparent 70%),radial-gradient(70px 15px at 83% 80%,rgba(120,220,100,.15),transparent 70%)}
+@media (prefers-reduced-motion:reduce){.game-card,.app-card{transition:none}.game-card:hover{transform:none}}
+</style>
+<style id="karph-frog-loader-styles">
+
+
+#frog-loader {
+  position:fixed; inset:0; z-index:1000000; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:22px;
+  background:rgba(3,14,16,.34); backdrop-filter:blur(2px); -webkit-backdrop-filter:blur(2px);
+  opacity:1; visibility:visible; transition:opacity .48s ease,visibility .48s ease;
+  pointer-events:auto;
+}
+#frog-loader.is-leaving { opacity:0; visibility:hidden; pointer-events:none; }
+#frog-loader .frog-spinner {
+  width:clamp(126px,19vw,202px); height:clamp(126px,19vw,202px);
+  object-fit:contain; display:block; transform-origin:50% 50%;
+  animation:karph-frog-spin 1.65s cubic-bezier(.54,.08,.46,.92) infinite;
+  filter:drop-shadow(0 12px 28px rgba(92,180,143,.17));
+  user-select:none; -webkit-user-drag:none;
+}
+#frog-loader .frog-progress {
+  width:min(246px,55vw); height:6px; overflow:hidden; border-radius:999px;
+  background:rgba(204,239,222,.16); border:1px solid rgba(195,239,218,.14);
+  box-shadow:0 2px 16px rgba(0,0,0,.13);
+}
+#frog-loader .frog-progress-fill {
+  width:0; height:100%; border-radius:inherit;
+  background:linear-gradient(90deg,#72b78d,#c5e7a4);
+  box-shadow:0 0 12px rgba(149,225,179,.4);
+  animation:karph-progress-fill 4s linear forwards;
+}
+@keyframes karph-frog-spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+@keyframes karph-progress-fill { 0%{width:0} 100%{width:100%} }
+@media(prefers-reduced-motion:reduce) {
+  #frog-loader .frog-spinner { animation:karph-frog-spin 4s linear infinite; }
+  #frog-loader .frog-progress-fill { animation-duration:4s; }
+}
+
+</style>
+
+
+<style id="karph-credits-cinematic-style">
+#karphCreditsSequence{position:fixed;inset:0;z-index:1000000;display:flex;align-items:center;justify-content:center;padding:clamp(18px,4vw,64px);background:#000;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .9s ease,visibility .9s ease;}
+#karphCreditsSequence.is-active{opacity:1;visibility:visible;pointer-events:auto;}
+#karphCreditsSequence .credits-cinematic-stage{width:min(1480px,94vw);display:grid;grid-template-columns:minmax(210px,.78fr) minmax(0,1.65fr);align-items:center;gap:clamp(26px,5vw,84px);opacity:0;transform:translateY(18px) scale(.985);transition:opacity .85s ease .28s,transform .85s cubic-bezier(.2,.75,.25,1) .28s;}
+#karphCreditsSequence.is-active .credits-cinematic-stage{opacity:1;transform:translateY(0) scale(1);}
+#karphCreditsSequence .credits-cinematic-name{justify-self:start;text-align:left;max-width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:5px;color:#a0a0a0;font:500 clamp(18px,2.2vw,27px)/1.25 ui-sans-serif,system-ui,sans-serif;letter-spacing:.035em;overflow-wrap:anywhere;text-shadow:none;}
+#karphCreditsSequence .credits-cinematic-muted{display:block;color:#9a9a9a;font:500 clamp(17px,2vw,25px)/1.35 ui-sans-serif,system-ui,sans-serif;letter-spacing:.025em;}
+#karphCreditsSequence .credits-cinematic-author{display:block;margin:2px 0 0;color:#fff;font:400 clamp(76px,10.5vw,152px)/1.03 'Great Vibes','URW Chancery L','Brush Script MT',cursive;letter-spacing:0;text-shadow:0 8px 44px rgba(255,255,255,.15);white-space:nowrap;}
+#karphCreditsSequence .credits-cinematic-tail{margin-top:5px;}
+#karphCreditsSequence .credits-cinematic-note{display:block;margin-top:17px;color:rgba(238,237,231,.48);font:500 11px/1.7 ui-sans-serif,system-ui,sans-serif;letter-spacing:.17em;text-transform:uppercase;}
+#karphCreditsSequence .credits-cinematic-video-wrap{width:100%;overflow:hidden;border-radius:12px;background:#070707;box-shadow:0 22px 100px rgba(0,0,0,.6);}
+#karphCreditsSequence video{display:block;width:100%;height:auto;max-height:78vh;object-fit:contain;background:#050505;}
+#karphCreditsSequence .credits-cinematic-skip{position:fixed;right:20px;bottom:18px;border:1px solid rgba(255,255,255,.16);border-radius:7px;padding:9px 13px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.66);font:11px ui-sans-serif,system-ui,sans-serif;letter-spacing:.08em;cursor:pointer;opacity:.55;transition:opacity .2s ease,background .2s ease;}
+#karphCreditsSequence .credits-cinematic-skip:hover{opacity:1;background:rgba(255,255,255,.12);}
+@media(max-width:700px){#karphCreditsSequence{padding:22px;}#karphCreditsSequence .credits-cinematic-stage{width:100%;grid-template-columns:1fr;gap:20px;}#karphCreditsSequence .credits-cinematic-name{justify-self:start;font-size:clamp(17px,5vw,23px);gap:4px;}#karphCreditsSequence .credits-cinematic-muted{font-size:clamp(16px,4.6vw,21px);}#karphCreditsSequence .credits-cinematic-author{font-size:clamp(68px,19vw,112px);}#karphCreditsSequence .credits-cinematic-video-wrap{grid-row:2;}#karphCreditsSequence video{max-height:57vh;}#karphCreditsSequence .credits-cinematic-note{margin-top:9px;}}
+@media(prefers-reduced-motion:reduce){#karphCreditsSequence,#karphCreditsSequence .credits-cinematic-stage{transition-duration:.01ms!important;transition-delay:0ms!important;}}
+
+#karphCreditsSequence .credits-return-hint{position:absolute;top:clamp(18px,3vh,30px);left:clamp(18px,4vw,64px);z-index:3;color:rgba(255,255,255,.58);font:500 10px/1.2 ui-sans-serif,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;pointer-events:none;user-select:none;}
+@media(max-width:620px){#karphCreditsSequence .credits-return-hint{top:16px;left:16px;font-size:9px;letter-spacing:.1em;}}
+</style>
+
+<style id="karph-credits-fullscreen-overrides">
+#karphCreditsSequence{padding:0!important;overflow:hidden!important;}
+#karphCreditsSequence .credits-cinematic-stage{position:absolute!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;display:block!important;opacity:0;transform:none!important;transition:opacity .85s ease .18s!important;}
+#karphCreditsSequence.is-active .credits-cinematic-stage{opacity:1;transform:none!important;}
+#karphCreditsSequence .credits-cinematic-video-wrap{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important;background:#000!important;}
+#karphCreditsSequence .credits-cinematic-video-wrap::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.66) 0%,rgba(0,0,0,.32) 35%,rgba(0,0,0,0) 72%);}
+#karphCreditsSequence video{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important;object-position:center!important;background:#000!important;}
+#karphCreditsSequence .credits-cinematic-name{position:absolute!important;z-index:2!important;left:clamp(24px,7vw,112px)!important;top:50%!important;transform:translateY(-50%)!important;justify-self:auto!important;width:min(38vw,620px)!important;max-width:42vw!important;margin:0!important;text-align:left!important;color:#fff!important;font:600 clamp(28px,4.8vw,76px)/1.08 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;letter-spacing:-.045em!important;text-shadow:0 3px 28px rgba(0,0,0,.65)!important;overflow-wrap:anywhere!important;}
+#karphCreditsSequence .credits-cinematic-note{display:none!important;}
+#karphCreditsSequence .credits-cinematic-skip{z-index:5!important;}
+@media(max-width:700px){#karphCreditsSequence .credits-cinematic-name{left:24px!important;top:auto!important;bottom:12vh!important;transform:none!important;width:calc(100vw - 48px)!important;max-width:calc(100vw - 48px)!important;font-size:clamp(27px,8vw,48px)!important;}#karphCreditsSequence .credits-cinematic-video-wrap::after{background:linear-gradient(0deg,rgba(0,0,0,.62),rgba(0,0,0,0) 75%);}}
+</style>
+<link href="/p/https/fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+<style id="halo-browser-page">#page-browser{padding-top:6px}main:has(#page-browser.active){width:100%}#page-browser .browser-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;font-size:13px;color:rgba(232,237,234,.62)}#page-browser .browser-bar a{color:inherit;text-decoration:none;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:5px 13px}#page-browser .browser-bar a:hover{color:#fff;border-color:rgba(255,255,255,.34)}#haloFrame{display:block;width:100%;height:calc(100vh - 150px);min-height:420px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:#070d0e}</style>
+<style id="halo-hub-links">a.nav-btn,a.dock-item{text-decoration:none}a.dock-item{color:rgba(232,237,234,.58)}a.nav-btn svg{width:21px;height:21px}</style>
+<style id="halo-hero-links">button.discord-cta{font:inherit;font-size:14px;cursor:pointer;}.hero-links{order:1;display:flex;flex-wrap:wrap;gap:6px 26px;justify-content:center;margin:0 0 36px}.hero-links .discord-cta{margin:0 !important}</style>
+<link rel="stylesheet" href="/hub/frog-cursor.css">
+<link rel="stylesheet" href="/hub/frog-fx.css">
+<link rel="stylesheet" href="/hub/frog-polish.css">
+<link rel="stylesheet" href="/hub/pond-max.css">
+</head>
+<body class="home-active">
+<div id="frog-loader" role="status" aria-label="Loading Karph's Pond">
+  <img class="frog-spinner" id="frog-loader-image" alt="" draggable="false" />
+  <div class="frog-progress" aria-hidden="true"><div class="frog-progress-fill"></div></div>
+</div>
+<script id="karph-frog-startup">
+(() => {
+  const frogs = [`/hub/media/2f457e83e4.png`,`/hub/media/3313dc6426.png`,`/hub/media/413c016451.png`,`/hub/media/89b864be9e.png`,`/hub/media/fe6eeb54f1.png`];
+  const choose = () => frogs[Math.floor(Math.random() * frogs.length)];
+  const defaultIcon = choose();
+  const loadingFrog = choose();
+  window.__karphFrogImages = frogs;
+  window.__karphDefaultFavicon = defaultIcon;
+  const favicon = document.querySelector('link[rel~="icon"]');
+  if (favicon) { favicon.type = 'image/png'; favicon.href = defaultIcon; }
+  const image = document.getElementById('frog-loader-image');
+  if (image) { image.src = loadingFrog; image.decoding = 'async'; }
+  window.setTimeout(() => {
+    const screen = document.getElementById('frog-loader');
+    if (!screen) return;
+    screen.classList.add('is-leaving');
+    window.setTimeout(() => screen.remove(), 520);
+  }, 4000);
+})();
+</script>
+
+<video id="pondVideoBackground" autoplay muted loop playsinline preload="auto" poster="/hub/media/pond-bg.jpg" aria-hidden="true" tabindex="-1"><source src="/hub/media/ea400f8ae0.mp4" type="video/mp4"></video>
+
+<canvas id="stars"></canvas><div class="noise"></div>
+<canvas id="pondAtmos" aria-hidden="true"></canvas>
+<style>
+#pondAtmos{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;mix-blend-mode:screen}
+body:not(.home-active) #pondAtmos{display:none}
+#pondVideoBackground{transform:translate3d(calc(var(--px,0)*-10px),calc(var(--py,0)*-6px),0) scale(1.04);transition:transform .25s ease-out}
+html{background:#061115 url(/hub/media/pond-bg.jpg) center/cover no-repeat fixed !important}
+html::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(3,10,6,.28);pointer-events:none}
+</style>
+<script>
+(function(){
+  var cv=document.getElementById('pondAtmos');if(!cv)return;var c=cv.getContext('2d');
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var W,H,D,flies=[],mist=[],rip=[],glow=document.createElement('canvas'),mm=document.createElement('canvas'),mx=0,my=0,sx=0,sy=0,next=0,t0=performance.now(),last=0,raf=0;
+  var r=function(a,b){return a+Math.random()*(b-a)};
+  (function(){glow.width=glow.height=64;var g=glow.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);
+    q.addColorStop(0,'rgba(255,255,215,1)');q.addColorStop(.2,'rgba(230,255,130,.8)');q.addColorStop(.55,'rgba(150,235,100,.2)');q.addColorStop(1,'rgba(150,235,100,0)');g.fillStyle=q;g.fillRect(0,0,64,64);
+    mm.width=512;mm.height=128;var m=mm.getContext('2d'),z=m.createRadialGradient(256,64,0,256,64,256);
+    z.addColorStop(0,'rgba(210,240,230,.5)');z.addColorStop(.5,'rgba(210,240,230,.15)');z.addColorStop(1,'rgba(210,240,230,0)');m.save();m.scale(1,.25);m.translate(0,192);m.fillStyle=z;m.fillRect(0,-192,512,512);m.restore();})();
+  function size(){D=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;
+    flies=[];for(var i=0;i<Math.round(Math.min(46,W/30));i++)flies.push({x:r(0,W),y:r(H*.35,H),ph:r(0,100),sp:r(.4,1.1),bl:r(.7,1.8),s:r(.5,1.3)});
+    mist=[];for(var j=0;j<6;j++)mist.push({x:r(-300,W),y:H*r(.62,.95),w:r(520,980),sp:r(5,13)*(Math.random()<.5?1:-1),a:r(.4,.9)});}
+  function draw(now){
+    var t=(now-t0)/1000;c.setTransform(D,0,0,D,0,0);c.clearRect(0,0,W,H);
+    sx+=(mx-sx)*.05;sy+=(my-sy)*.05;document.documentElement.style.setProperty('--px',sx.toFixed(3));document.documentElement.style.setProperty('--py',sy.toFixed(3));
+    // light shafts from the upper right
+    c.save();c.globalCompositeOperation='screen';
+    for(var k=0;k<4;k++){var a=.035+.02*Math.sin(t*.25+k*1.7),x0=W*(.62+k*.09)+sx*-18;
+      var g=c.createLinearGradient(x0,0,x0-W*.22,H*.9);g.addColorStop(0,'rgba(190,255,225,'+a+')');g.addColorStop(1,'rgba(190,255,225,0)');
+      c.fillStyle=g;c.beginPath();c.moveTo(x0,0);c.lineTo(x0+W*.05,0);c.lineTo(x0-W*.2,H);c.lineTo(x0-W*.3,H);c.closePath();c.fill();}
+    c.restore();
+    // mist
+    mist.forEach(function(m){var span=W+m.w*2,x=(((m.x+t*m.sp)%span)+span)%span-m.w;c.globalAlpha=m.a*.5;c.drawImage(mm,x+sx*-16,m.y,m.w,m.w*.25);});
+    c.globalAlpha=1;
+    // ripples on the lower water
+    if(t>next){rip.push({x:r(W*.08,W*.92),y:r(H*.8,H*.97),b:t,l:r(3,5),m:r(60,130)});next=t+r(.8,2.2);}
+    rip=rip.filter(function(p){return t-p.b<p.l});
+    rip.forEach(function(p){var k=(t-p.b)/p.l,rr=p.m*(1-Math.pow(1-k,2));for(var n=0;n<3;n++){var q=rr-n*10;if(q<2)continue;c.strokeStyle='rgba(200,255,235,'+(1-k)*.35*(1-n*.3)+')';c.lineWidth=1.1;c.beginPath();c.ellipse(p.x,p.y,q,q*.2,0,0,7);c.stroke();}});
+    // fireflies
+    flies.forEach(function(f){var tt=t*f.sp,x=f.x+Math.sin(tt*.7+f.ph)*40+Math.sin(tt*1.9+f.ph*2)*10+sx*-16*f.s,y=f.y+Math.cos(tt*.5+f.ph*1.3)*28+Math.sin(tt*1.3+f.ph)*8;
+      var b=Math.pow(Math.max(0,Math.sin(t*f.bl+f.ph)),2.4);if(b<.03)return;var s=28*f.s;c.globalAlpha=Math.min(1,b);c.drawImage(glow,x-s/2,y-s/2,s,s);});
+    c.globalAlpha=1;
+  }
+  function on(){return !document.hidden&&document.body.classList.contains('home-active')&&getComputedStyle(document.getElementById('stars')).display!=='none'}
+  function loop(now){raf=0;if(!on())return start();if(now-last>=30){last=now;draw(now);}raf=requestAnimationFrame(loop);}
+  function start(){if(raf)return;if(reduce){size();draw(performance.now());return;}raf=setTimeout(function(){raf=0;if(on()){raf=requestAnimationFrame(loop)}else start()},700);}
+  addEventListener('resize',size);addEventListener('pointermove',function(e){mx=(e.clientX/innerWidth-.5)*2;my=(e.clientY/innerHeight-.5)*2},{passive:true});
+  document.addEventListener('visibilitychange',start);size();start();
+})();
+</script>
+<div class="top-hover-zone" aria-hidden="true"></div>
+<div class="karph-watermark" aria-hidden="true">Karph</div>
+<div class="app-shell">
+  <header class="topbar" aria-label="Main navigation">
+    <button class="brand-mark" data-page="home" aria-label="Home" title="Home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5.5 9v11h13V9M9.5 20v-6h5v6"/></svg>
+    </button>
+    <button class="nav-btn" data-page="games" aria-label="Games" title="Games"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9h10a4 4 0 0 1 3.8 5.2l-.7 2.2a2.4 2.4 0 0 1-3.9 1.1L14 15H10l-2.2 2.5a2.4 2.4 0 0 1-3.9-1.1l-.7-2.2A4 4 0 0 1 7 9Z"/><path d="M8 11.5v3M6.5 13h3M16 12h.01M18 14h.01"/></svg></button>
+    <button class="nav-btn" data-page="apps" aria-label="Apps" title="Apps"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg></button>
+    <button class="nav-btn" data-page="browser" aria-label="Kraphs Pond Browser" title="Kraphs Pond Browser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3Z"/></svg></button>
+    <a class="nav-btn" href="/cinema" aria-label="Cinema" title="Cinema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="m3 9 2.5-5 3.5 1.2L6.5 9M10 5.2 13.5 6.4 11 9M14.5 6.4 18 7.6 15.5 9"/></svg></a>
+  </header>
+
+  <main>
+    <section class="page home-page active" id="page-home">
+      <div class="hero">
+        <h1><span>Karph's</span> Pond</h1><p class="hero-kicker">A quiet place to play</p>
+        <div class="search-wrap">
+          <input class="search-input" id="homeSearch" type="search" placeholder="search games, or enter a website..." autocomplete="off" aria-label="Search games and apps">
+          <button class="search-submit" id="homeSearchGo" aria-label="Search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg></button>
+        </div>
+        <div class="hero-links"><a class="discord-cta" href="https://discord.gg/efEBsMZ6nT" target="_blank" rel="noopener">join the discord</a></div>
+        <a class="privacy" href="#privacy" id="privacyLink">privacy policy</a>
+      </div>
+    </section>
+
+    <section class="page" id="page-browser">
+      <div class="browser-bar"><span>Kraphs Pond Browser: sites load through Kraphs Pond</span><a href="/halo" target="_top">full screen</a></div>
+      <iframe id="haloFrame" title="Kraphs Pond Browser" allow="fullscreen; clipboard-read; clipboard-write; autoplay; gamepad" referrerpolicy="same-origin"></iframe>
+    </section>
+    <section class="page" id="page-games">
+      <div class="page-heading"><h2>games</h2><p id="gameCount">connecting to game collections...</p></div>
+      <div class="catalog-toolbar">
+        <input class="search-input page-search" id="gameSearch" type="search" placeholder="find a game or collection..." autocomplete="off" aria-label="Find a game">
+        <select class="source-select" id="gameSource" aria-label="Filter by collection"><option value="all">all collections</option></select>
+        <button class="outline-btn refresh-catalog" id="refreshCatalog" type="button">↻ refresh</button>
+        <button class="outline-btn refresh-catalog" id="addGameBtn" type="button">＋ add game</button>
+      </div>
+      <div class="catalog-detail" id="catalogDetail">Catalogs load from the collections in your source file. Games with multiple sources share one tile.</div>
+      <div class="game-grid" id="gameGrid"></div>
+      <div class="empty-state" id="gameEmpty">no games found. try another search.</div>
+      <div class="load-more-wrap" id="gameMoreWrap" hidden><button class="outline-btn" id="gameMore" type="button">load more games</button></div>
+    </section>
+
+
+    <section class="page" id="page-apps">
+      <div class="page-heading"><h2>apps</h2><p id="appCount">discovering tools and portals from the game collections…</p></div>
+      <input class="search-input page-search" id="appSearch" type="search" placeholder="find what you want..." autocomplete="off" aria-label="Find an app">
+      <div class="apps-grid" id="appsGrid"></div><div class="empty-state" id="appEmpty">no apps found. try another search.</div>
+    </section>
+  </main>
+</div>
+
+<div class="bottom-hover-zone" aria-hidden="true"></div>
+<footer class="bottom-bar" aria-label="Karph's Pond navigation">
+  <div class="dock-meta">
+    <span>© Karph's Pond</span>
+    <span>game &amp; app library</span>
+    <a href="https://discord.gg/efEBsMZ6nT" target="_blank" rel="noopener">discord.gg/efEBsMZ6nT</a>
+  </div>
+  <nav class="dock-actions" aria-label="Main sections">
+    <button class="dock-item" data-page="games" aria-label="Library" title="Library">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8.5h10a4.2 4.2 0 0 1 4 5.4l-.7 2.4a2.4 2.4 0 0 1-3.9 1.2L14 15h-4l-2.4 2.5a2.4 2.4 0 0 1-3.9-1.2L3 13.9a4.2 4.2 0 0 1 4-5.4Z"/><path d="M8 10.8v3.1M6.45 12.35h3.1M16 11.8h.01M18 13.7h.01"/></svg>
+      <span>LIBRARY</span>
+    </button>
+    <button class="dock-item" data-page="apps" aria-label="Apps" title="Apps">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.2"/></svg>
+      <span>APPS</span>
+    </button>
+    <button class="dock-item" data-page="browser" aria-label="Kraphs Pond Browser" title="Kraphs Pond Browser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3Z"/></svg><span>BROWSER</span></button>
+    <a class="dock-item" href="/cinema" aria-label="Cinema" title="Cinema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="m3 9 2.5-5 3.5 1.2L6.5 9M10 5.2 13.5 6.4 11 9M14.5 6.4 18 7.6 15.5 9"/></svg><span>CINEMA</span></a>
+    <button class="dock-item" id="settingsBtn" aria-label="Settings" title="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1a1.8 1.8 0 0 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 0 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 0 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3h-.2a1.8 1.8 0 0 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 0 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 0 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 0 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 0 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z"/></svg>
+      <span>SETTINGS</span>
+    </button>
+  </nav>
+</footer>
+<div class="toast" id="toast"></div>
+
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modalTitle">settings</h3><button class="modal-close" id="modalClose" aria-label="Close">×</button></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (s, root=document) => root.querySelector(s);
+  const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+
+  const UGS={catalog:'https://cdn.jsdelivr.net/gh/bubbls/ugs-singlefile@main/games.js',base:'https://cdn.jsdelivr.net/gh/bubbls/ugs-singlefile@main/UGS-Files/'};
+  const GN={catalog:'https://cdn.jsdelivr.net/gh/freebuisness/assets@latest/zones.json',base:'https://cdn.jsdelivr.net/gh/freebuisness/html@main/',covers:'https://cdn.jsdelivr.net/gh/freebuisness/covers@main/'};
+  const KJ={catalog:'https://cdn.jsdelivr.net/gh/daknux/assets@master/zones.json',base:'https://cdn.jsdelivr.net/gh/daknux/html@main/',covers:'https://cdn.jsdelivr.net/gh/daknux/covers@main/'};
+  const LUMIN={base:'https://cdn.jsdelivr.net/gh/luminsdk/script@latest/',script:'https://cdn.jsdelivr.net/gh/luminsdk/script@latest/lumin.min.js'};
+  const GODLY_CATALOGS=[
+    'https://mathenphetamine.b-cdn.net/dist/catalog.json',
+    'https://cdn.jsdelivr.net/gh/donoEla/Godly-OS-Workspac---Github@v4.5.3/dist/catalog.json',
+    'https://cdn.jsdelivr.net/gh/donoEla/Godly-OS-Workspac---Github@main/dist/catalog.json',
+    'https://raw.githubusercontent.com/donoEla/Godly-OS-Workspac---Github/v4.5.3/public/catalog.json',
+    'https://raw.githubusercontent.com/donoEla/Godly-OS-Workspac---Github/main/public/catalog.json'
+  ];
+  const GODLY_DATA={
+    sixkho:['https://raw.githubusercontent.com/donoEla/Godly-OS-Workspac---Github/v4.5.3/src/data/sixKho_games.json','https://cdn.jsdelivr.net/gh/donoEla/Godly-OS-Workspac---Github@v4.5.3/src/data/sixKho_games.json'],
+    ynrbsu:['https://raw.githubusercontent.com/donoEla/Godly-OS-Workspac---Github/v4.5.3/src/data/ynrbsu_games.json','https://cdn.jsdelivr.net/gh/donoEla/Godly-OS-Workspac---Github@v4.5.3/src/data/ynrbsu_games.json'],
+    vault:['https://mathenphetamine.b-cdn.net/dist/local_games.json','https://cdn.jsdelivr.net/gh/donoEla/Godly-OS-Workspac---Github@v4.5.3/dist/local_games.json','https://raw.githubusercontent.com/donoEla/Godly-OS-Workspac---Github/v4.5.3/public/local_games.json']
+  };
+  const FRIENDLY_SOURCES={
+    ugs:'UGS',gnmath:'GN-Math',luminsdk:'LuminSDK',kjmath:'KJ Math',nebula:'Nebula CDN',js13kgames:'js13kGames',cvk:"Chicken King's Vault",hydra:'Hydra Network',lumin:'Lumin Engine',diesmos:'Diesmos HTML Files',ghostproxy:'GhostProxy',alexr:"Alexr's World",gamezone:'GameZone',petezah:'PeteZah Games',daknux:'Daknux HTML',seraph:'Seraph Games',truffled:'Truffled Network',duckmath:'DuckMath Arcade',sixkho:'6kh0 Projects Hub',ynrbsu:'Ynrbsu Arcade',vault:'Game Vault',zengs:'ZenGS Cloud Library',nettleweb:'NettleWeb Games',nowgg:'NowGG Cloud',p2p:'P2P GameWebSight',emulator:'WASM Emulator Hub',eaglercraft:'Eaglercraft Studio',tundra:'Tundra',other:'Other Sources',custom:'My Games'
+  };
+  const SOURCE_IDS={'gn-math':'gnmath','gnmath':'gnmath','lumin sdk':'luminsdk','kj math':'kjmath','js13kgames':'js13kgames','petezah':'petezah','petezah games':'petezah','petezahgames':'petezah','nebula cdn':'nebula','nebulacdn':'nebula','ugs library':'ugs','ugslibrary':'ugs','chickenkingsvault':'cvk','hydra network':'hydra','hydranetwork':'hydra','lumin engine':'lumin','luminengine':'lumin','diesmos html files':'diesmos','diesmoshtmlfiles':'diesmos','ghost proxy':'ghostproxy','alexrsworld':'alexr','game zone':'gamezone','gamezone':'gamezone','daknux html':'daknux','daknuxhtml':'daknux','seraph games':'seraph','seraphgames':'seraph','truffled network':'truffled','trufflednetwork':'truffled','duckmath arcade':'duckmath','duckmatharcade':'duckmath','6kh0':'sixkho','6kh0 projects hub':'sixkho','6kh0projectshub':'sixkho','sixkho':'sixkho','ynrbsu':'ynrbsu','ynrbsu arcade':'ynrbsu','ynrbsuarcade':'ynrbsu','zen gs':'zengs','zengs':'zengs','zen gs cloud library':'zengs','zengscloudlibrary':'zengs','game vault':'vault','gamevault':'vault','local game vault':'vault','localgamevault':'vault','wasm emulator hub':'emulator','wasmemulatorhub':'emulator','eaglercraft studio':'eaglercraft','eaglercraftstudio':'eaglercraft','nowgg.fun':'nowgg','nowgg cloud':'nowgg','nowggcloud':'nowgg','p2p gamewebsight':'p2p','p2pgamewebsight':'p2p','nettleweb games':'nettleweb','nettlewebgames':'nettleweb','tundra games':'tundra','tundragames':'tundra','tundra library':'tundra','tundralibrary':'tundra'};
+  const sourceNames={...FRIENDLY_SOURCES};
+  const artPalette=['#1f5a3a','#2e6b46','#3b7a3f','#1d5f56','#4a7a2e','#2b6a5c','#557a3a','#1c5d4b','#3d6e33','#26664a'];
+  const FROG_SVG="<svg viewBox='0 0 64 64' aria-hidden='true'><circle cx='20' cy='20' r='11' fill='#7fd66a'/><circle cx='44' cy='20' r='11' fill='#7fd66a'/><ellipse cx='32' cy='38' rx='25' ry='20' fill='#5cb84d'/><circle cx='20' cy='20' r='6' fill='#fff'/><circle cx='44' cy='20' r='6' fill='#fff'/><circle cx='21' cy='21' r='3' fill='#0d2a14'/><circle cx='43' cy='21' r='3' fill='#0d2a14'/><path d='M18 42q14 12 28 0' stroke='#0d2a14' stroke-width='3' fill='none' stroke-linecap='round'/><circle cx='24' cy='34' r='2' fill='#3f8f36'/><circle cx='40' cy='34' r='2' fill='#3f8f36'/></svg>";
+  function frogBadge(){const b=document.createElement('span');b.className='frog-badge';b.innerHTML=FROG_SVG;return b;}
+  const SETTINGS_DEFAULTS={useEngine:true,proxyGames:true,tabCloak:'Google',cloakApplied:false,customTitle:'',customFavicon:'',particles:true,particleDensity:92,particleSpeed:46,mobileSizer:false,sortAZ:true,sessionOnlyGames:false,hideRemoteArtwork:false,reduceMotion:false};
+  let settings={...SETTINGS_DEFAULTS};
+  try{settings={...SETTINGS_DEFAULTS,...JSON.parse(localStorage.getItem('karphPondFeatureSettings')||'{}')};}catch{}
+  let items=[],apps=[],duplicateIndex=new WeakMap(),appDuplicateIndex=new WeakMap(),activeSource='all',visibleLimit=84,masterCatalogLoaded=false,luminReadyPromise=null,luminGlobalLoading=false,luminGlobalLoaded=false;
+  let starCount=Math.max(30,Math.min(180,Number(settings.particleDensity)||92)),particlesEnabled=settings.particles,stars=[],width=0,height=0;
+  let pointer={x:-1000,y:-1000},ripples=[],lastParticleFrame=0,lastAutoRipple=0,particleFrameId=0;
+  let lastCatalogStatus=[],lastCatalogError='';
+  const $modalBackdrop=$('#modalBackdrop'),$modalTitle=$('#modalTitle'),$modalBody=$('#modalBody');
+
+
+
+  function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function cleanName(value){return String(value??'').replace(/\.(?:html?|m?js|css|json)$/i,'').replace(/[_-]/g,' ').replace(/\s+/g,' ').trim();}
+  function cleanGNName(value){return cleanName(value).replace(/^!\s*/,'');}
+  function encodePath(value){return String(value??'').split('/').map(part=>encodeURIComponent(part)).join('/');}
+  function resolveAssetUrl(raw,base){const value=String(raw||'').trim();if(!value)return '';if(/^(?:https?:|data:|blob:)/i.test(value))return value;try{return new URL(value.replace(/^\.\//,''),base).href;}catch{return value;}}
+  function normalizeSourceId(label){const raw=String(label||'Other').trim(),low=raw.toLowerCase(),compact=low.replace(/[^a-z0-9]+/g,'');return SOURCE_IDS[low]||SOURCE_IDS[compact]||compact||'other';}
+  function rememberSource(source,label){if(source&&label)sourceNames[source]=label;}
+  function sourceLabel(source){return sourceNames[source]||FRIENDLY_SOURCES[source]||String(source||'Other').replace(/[-_]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());}
+  function normalizeDuplicateName(name){return cleanName(name).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');}
+  function sourceCountMap(){const map=new Map();for(const it of items)map.set(it.source,(map.get(it.source)||0)+1);return map;}
+  const NAME_COLLATOR=new Intl.Collator(undefined,{sensitivity:'base'});
+  function sortGamesAZ(list){if(!settings.sortAZ)return list;return list.sort((a,b)=>NAME_COLLATOR.compare(a.name,b.name)||NAME_COLLATOR.compare(a.source||'',b.source||'')||NAME_COLLATOR.compare(String(a.url||''),String(b.url||'')));}
+  function rebuildDuplicateIndex(){
+    const groups=new Map();
+    items.forEach((it,index)=>{const name=normalizeDuplicateName(it.name),key=name?'name:'+name:'untitled-entry:'+index;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(it);});
+    duplicateIndex=new WeakMap();
+    for(const group of groups.values()){sortGamesAZ(group);for(const it of group)duplicateIndex.set(it,group);}
+  }
+  function duplicateOptionsFor(it){return duplicateIndex.get(it)||[it];}
+  function sourceChoicesFor(group,preferred=null){
+    const bySource=new Map();
+    const score=it=>(it.thumb||it.image_token?4:0)+(it.url?2:0)+(it.catalogSource?1:0);
+    for(const candidate of sortGamesAZ(group.slice())){const source=String(candidate.source||'other'),current=bySource.get(source);if(preferred&&preferred.source===source){bySource.set(source,preferred);continue;}if(!current||score(candidate)>score(current))bySource.set(source,candidate);}
+    if(preferred&&group.includes(preferred))bySource.set(String(preferred.source||'other'),preferred);
+    return [...bySource.values()].sort((a,b)=>sourceLabel(a.source).localeCompare(sourceLabel(b.source),undefined,{sensitivity:'base'}));
+  }
+  function hasMultipleSources(group){return sourceChoicesFor(group).length>1;}
+  function rebuildAppDuplicateIndex(){
+    const groups=new Map();
+    apps.forEach((app,index)=>{const key=normalizeDuplicateName(app.name)||'app-'+index;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(app);});
+    appDuplicateIndex=new WeakMap();
+    for(const group of groups.values()){for(const app of group)appDuplicateIndex.set(app,group);}
+  }
+  function appDuplicateOptionsFor(app){return appDuplicateIndex.get(app)||[app];}
+  function isAppCatalogEntry(entry){
+    if(!entry||typeof entry!=='object')return false;
+    if(entry.isApp===true||entry.is_app===true||entry.application===true||entry.app===true)return true;
+    const kind=String(entry.kind||entry.type||entry.entryType||entry.contentType||'').trim().toLowerCase();
+    if(/^(app|apps|application|applications|tool|tools|utility|utilities|emulator|emulators|portal|hub)$/.test(kind))return true;
+    const category=String(entry.category||entry.folder||entry.group||'').trim().toLowerCase();
+    return /\b(apps?|applications?|tools?|utilities|emulators?|portals?|hubs?)\b/.test(category);
+  }
+  function addAppEntries(entries){
+    const seen=new Set(apps.map(app=>app.source+'|'+app.name.toLowerCase()+'|'+app.url));
+    for(const entry of entries){if(!entry||!entry.name||!entry.url)continue;const key=entry.source+'|'+entry.name.toLowerCase()+'|'+entry.url;if(seen.has(key))continue;apps.push({...entry,isApp:true});seen.add(key);}
+    rebuildAppDuplicateIndex();
+  }
+  function moveCatalogAppsOutOfGames(){
+    const moved=items.filter(isAppCatalogEntry);
+    if(moved.length){addAppEntries(moved);items=items.filter(entry=>!isAppCatalogEntry(entry));rebuildDuplicateIndex();}
+  }
+  function groupVisibleGameRows(list){
+    const seen=new Set(),rows=[];
+    for(const it of sortGamesAZ(list.slice())){const group=duplicateOptionsFor(it);if(seen.has(group))continue;seen.add(group);rows.push({item:it,options:group});}
+    return rows;
+  }
+  function resolveUGSUrl(raw){let value=String(raw||'').trim();if(/^https?:\/\//i.test(value))return value;value=value.replace(/^\.\//,'').replace(/^\/+/, '').replace(/^UGS-Files\//i,'');if(!/\.(?:html?|m?js|css|json)($|[?#])/i.test(value)){const leaf=value.split('/').pop()||value;if(!/^cl/i.test(leaf))value=value.replace(/[^/]+$/,'cl'+leaf);value+='.html';}return UGS.base+encodePath(value);}
+  function resolveGNUrl(raw,id){let value=String(raw??'').trim();if(!value||value.toLowerCase()==='local')return id!==undefined&&id!==null&&String(id)!==''?GN.base+encodePath(String(id)+'.html'):'';if(/^https?:\/\//i.test(value))return value;value=value.replaceAll('{HTML_URL}',GN.base.replace(/\/$/, '')).replaceAll('{COVER_URL}',GN.covers.replace(/\/$/,''));if(/^https?:\/\//i.test(value))return value;value=value.replace(/^\.\//,'').replace(/^\/+/, '');if(!/\.(?:html?|m?js|css|json)($|[?#])/i.test(value)&&!/[?#]/.test(value))value+='.html';return GN.base+encodePath(value);}
+  function resolveKJUrl(raw,id){let value=String(raw??'').trim();if(!value||value.toLowerCase()==='local')return id!==undefined&&id!==null&&String(id)!==''?KJ.base+encodePath(String(id)+'.html'):'';value=value.replaceAll('{HTML_URL}',KJ.base.replace(/\/$/, '')).replaceAll('{COVER_URL}',KJ.covers.replace(/\/$/,''));if(/^https?:\/\//i.test(value))return value;value=value.replace(/^\.\//,'').replace(/^\/+/, '');if(!/\.(?:html?|m?js|css|json)($|[?#])/i.test(value)&&!/[?#]/.test(value))value+='.html';return KJ.base+encodePath(value);}
+  function thumbFrom(value,source){
+    let raw=value&&typeof value==='object'?(value.thumbnail||value.thumbnailUrl||value.thumbnail_url||value.image||value.imageUrl||value.image_url||value.img||value.icon||value.cover||value.poster||value.logo||value.thumb||value.screenshot):'';
+    if(!raw&&source==='gnmath'&&value&&value.id!==undefined&&value.id!==null)raw='{COVER_URL}/'+value.id+'.jpg';
+    if(!raw)return '';raw=String(raw);if(/^https?:\/\//i.test(raw)||raw.startsWith('data:'))return raw;
+    if(source==='gnmath'){raw=raw.replaceAll('{COVER_URL}',GN.covers.replace(/\/$/, '')).replaceAll('{HTML_URL}',GN.base.replace(/\/$/,''));if(/^https?:\/\//i.test(raw))return raw;return GN.covers+encodePath(raw.replace(/^\.\//,'').replace(/^\/+/,''));}
+    return 'https://cdn.jsdelivr.net/gh/bubbls/ugs-singlefile@main/'+encodePath(raw.replace(/^\.\//,'').replace(/^\/+/,''));
+  }
+  function kjThumb(raw,id){let value=String(raw??'').trim();if(!value&&id!==undefined&&id!==null)value='{COVER_URL}/'+id+'.jpg';if(!value)return '';value=value.replaceAll('{COVER_URL}',KJ.covers.replace(/\/$/, '')).replaceAll('{HTML_URL}',KJ.base.replace(/\/$/,''));if(/^https?:\/\//i.test(value)||value.startsWith('data:'))return value;return KJ.covers+encodePath(value.replace(/^\.\//,'').replace(/^\/+/,''));}
+  function runtimeFields(entry){
+    if(!entry||typeof entry!=='object')return {};
+    const out={};
+    for(const key of ['html','htmlCode','htmlContent','htmlFile','htmlUrl','markup','document','js','javascript','scripts','script','scriptFile','scriptUrl','jsFile','jsUrl','css','cssContent','cssFile','cssUrl','style','styles','stylesheet','stylesheets','styleFile','styleUrl','code','sourceCode','gameCode','mimeType','contentType','runtime','module','baseUrl','baseURL','files']){
+      if(entry[key]!==undefined&&entry[key]!==null)out[key]=entry[key];
+    }
+    return out;
+  }
+  function normalizeUGS(data){
+    const arr=Array.isArray(data)?data:(data&&typeof data==='object'?Object.entries(data).map(([key,val])=>typeof val==='object'?{name:key,...val}:{name:key,url:val}):[]);
+    return arr.map((v,i)=>{if(typeof v==='string'){const raw=v.trim();return {id:'u'+i,name:cleanName(raw.replace(/^cl/i,'')),url:resolveUGSUrl(raw),source:'ugs',catalogSource:true};}if(!v||typeof v!=='object')return null;const raw=v.url||v.href||v.link||v.path||v.file||v.src||v.id||v.name||v.title;const name=v.title||v.displayName||v.gameName||v.label||v.name||v.game||v.id||v.file||v.path||raw||'Game';return {id:'u'+i,name:cleanName(name),url:resolveUGSUrl(raw||name),thumb:thumbFrom(v,'ugs'),source:'ugs',category:v.category||v.folder||'',type:v.type||v.entryType||'',kind:v.kind||'',isApp:v.isApp===true||v.is_app===true||v.app===true,catalogSource:true,...runtimeFields(v)};}).filter(x=>x&&x.name&&x.url);
+  }
+  function flattenGN(data){
+    const out=[];let i=0;
+    function walk(node){
+      if(Array.isArray(node)){node.forEach(walk);return;}
+      if(typeof node==='string'){if(/\.(?:html?|m?js|css|json)($|[?#])/i.test(node)||/^https?:\/\//i.test(node)){const name=cleanGNName(node.split('/').pop().split('?')[0]);out.push({name:name||'Game',url:resolveGNUrl(node),source:'gnmath',id:'g'+i++,catalogSource:true});}return;}
+      if(!node||typeof node!=='object')return;
+      const title=node.name||node.title||node.game||node.label;
+      const pathVal=node.url||node.href||node.link||node.path||node.file||node.src||(node.id!==undefined?String(node.id):'');
+      if(title&&pathVal){const url=resolveGNUrl(pathVal,node.id),thumb=thumbFrom(node,'gnmath');if(url&&!/^https?:\/\/discord\.gg\//i.test(url))out.push({name:cleanGNName(title),url,thumb,source:'gnmath',id:'g'+i++,catalogSource:true,...runtimeFields(node)});return;}
+      for(const [key,val] of Object.entries(node)){if(typeof val==='string'&&(/\.(?:html?|m?js|css|json)($|[?#])/i.test(val)||/^https?:\/\//i.test(val))){const name=cleanGNName(key||val.split('/').pop()),url=resolveGNUrl(val);if(url&&!/^https?:\/\/discord\.gg\//i.test(url))out.push({name,url,thumb:thumbFrom(node,'gnmath'),source:'gnmath',id:'g'+i++,catalogSource:true,...runtimeFields(node)});}else walk(val);}
+    }
+    walk(data);const seen=new Set();return out.filter(x=>{const key=x.name.toLowerCase()+'|'+x.url;if(seen.has(key))return false;seen.add(key);return !!x.name;});
+  }
+  function normalizeKJ(data){
+    const arr=Array.isArray(data)?data:(data&&Array.isArray(data.games)?data.games:(data&&Array.isArray(data.zones)?data.zones:[]));const seen=new Set();
+    return arr.filter(g=>g&&g.id!==undefined&&Number(g.id)>=0).map(g=>({id:'kj'+String(g.id),name:cleanGNName(g.name||g.title||g.game||('Game '+g.id)),url:resolveKJUrl(g.url,g.id),thumb:kjThumb(g.cover||g.thumbnail||g.thumbnailUrl,g.id),source:'kjmath',author:g.author||'',category:g.category||g.folder||'',type:g.type||g.entryType||'',kind:g.kind||'',isApp:g.isApp===true||g.is_app===true||g.app===true,catalogSource:true,...runtimeFields(g)})).filter(g=>{const key=g.name.toLowerCase()+'|'+g.url;if(!g.name||!g.url||seen.has(key))return false;seen.add(key);return true;});
+  }
+  function enginePath(raw){try{const u=new URL(raw,location.href);if(u.protocol!=='http:'&&u.protocol!=='https:')return '';if(u.origin===location.origin)return '';return '/p/'+u.protocol.slice(0,-1)+'/'+u.host+u.pathname+u.search+u.hash;}catch{return '';}}
+  function looksLikeUrl(q){if(/\s/.test(q))return '';if(/^https?:\/\/\S+$/i.test(q))return q;if(/^(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:[\/?#]\S*)?$/i.test(q))return 'https://'+q;return '';}
+  function openInEngine(url){const proxied=enginePath(url);if(!proxied)return;const id=Math.random().toString(36).slice(2);try{localStorage.setItem('halo-gk-handoff',JSON.stringify({id,url,at:Date.now()}));showPage('browser');ensureHaloFrame('/halo?open='+id);}catch{location.href=proxied;}}
+  // Everything this page asks of another site goes through Kraphs Pond (/p/): game lists,
+  // artwork, the LuminSDK script and the SDK's own requests, and games. When the engine is
+  // switched off in settings, or there is no engine behind this page (opened as a plain file),
+  // requests go direct instead. With the engine on, a failed request is never retried direct.
+  let engineUp=null;
+  const nativeFetch=window.fetch.bind(window);
+  const engineReady=(location.protocol==='http:'||location.protocol==='https:'?nativeFetch('/healthz',{cache:'no-store'}).then(r=>r.ok,()=>false):Promise.resolve(false)).then(ok=>(engineUp=ok));
+  function viaEngine(raw){if(!raw||!settings.useEngine||engineUp===false)return raw;return enginePath(raw)||raw;}
+  // Loads a picture through the engine. Each address in `urls` is tried (the same one twice, in case the
+  // first try hit a busy moment) before the next; onFail runs when none of them load.
+  function artLoad(img,urls,onFail){
+    const list=(Array.isArray(urls)?urls:[urls]).filter(Boolean);let i=0,again=false;
+    img.referrerPolicy='no-referrer';img.decoding='async';
+    const go=()=>{if(i>=list.length){img.onerror=null;if(onFail)onFail();return;}img.src=viaEngine(list[i]);};
+    img.onerror=()=>{if(!again){again=true;setTimeout(go,700);}else{again=false;i++;go();}};
+    go();
+  }
+  window.fetch=async function(input,init){
+    try{
+      const raw=typeof input==='string'?input:input instanceof URL?input.href:input&&input.url;
+      const routed=raw&&settings.useEngine?enginePath(raw):'';
+      if(routed&&await engineReady)input=(typeof input==='string'||input instanceof URL)?routed:new Request(routed,input);
+    }catch{}
+    return nativeFetch(input,init);
+  };
+  const nativeXhrOpen=XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open=function(method,url,...rest){try{if(settings.useEngine&&engineUp!==false){const routed=enginePath(String(url));if(routed)url=routed;}}catch{}return nativeXhrOpen.call(this,method,url,...rest);};
+  async function fetchWithTimeout(url,timeout=12000){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);try{return await fetch(url,{cache:'no-store',signal:controller.signal});}finally{clearTimeout(timer);}}
+  function ensureHaloFrame(src){const frame=$('#haloFrame');if(!frame)return;if(src||!frame.getAttribute('src'))frame.src=src||'/halo';}
+  const baseShowPage=showPage;
+  showPage=function(name){baseShowPage(name);if(name==='browser')ensureHaloFrame();};
+  async function fetchJSON(url){const response=await fetchWithTimeout(url);if(!response.ok)throw new Error('HTTP '+response.status);const raw=await response.text();try{return JSON.parse(raw);}catch{const match=raw.match(/(?:const|let|var)\s+\w+\s*=\s*(\[[\s\S]*?\]|\{[\s\S]*?\})\s*;?/);if(match){try{return (new Function('return ('+match[1]+')'))();}catch{}}throw new Error('Catalog format not recognized');}}
+  async function fetchFirstCatalog(urls){let last;for(const url of urls){try{const response=await fetchWithTimeout(url,8000);if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();if(Array.isArray(data)||data&&typeof data==='object')return {data,url};throw new Error('Unexpected catalog format');}catch(error){last=error;}}throw last||new Error('Catalog unavailable');}
+  function normalizeGodlyCatalog(data,catalogUrl){
+    const arr=Array.isArray(data)?data:(data&&Array.isArray(data.games)?data.games:(data&&Array.isArray(data.catalog)?data.catalog:[]));const out=[];
+    for(let i=0;i<arr.length;i++){const g=arr[i];if(!g||typeof g!=='object')continue;const original=String(g.source||'Other').trim()||'Other',source=normalizeSourceId(original);rememberSource(source,FRIENDLY_SOURCES[source]||original);if(source==='ugs'||source==='gnmath')continue;const name=cleanName(g.name||g.title||g.displayName||g.id||g.slug||''),url=resolveAssetUrl(g.url||g.href||g.path||g.file||'',catalogUrl||GODLY_CATALOGS[0]);if(!name||!/^https?:\/\//i.test(url))continue;const thumb=resolveAssetUrl(g.image||g.thumbnail||g.cover||g.thumb||g.icon||g.banner||'',catalogUrl||GODLY_CATALOGS[0]);out.push({id:'godly-'+source+'-'+String(g.id||g.slug||i),name,source,url,thumb,category:g.category||'',description:g.description||'',catalogSource:true,fetchGame:g.fetchGame,frameFallback:g.frameFallback,crispScript:g.crispScript,kind:g.kind,extra:g.extra,sourceOriginal:original,...runtimeFields(g)});}
+    const seen=new Set();return out.filter(g=>{const key=g.source+'|'+g.name.toLowerCase()+'|'+g.url;if(seen.has(key))return false;seen.add(key);return true;});
+  }
+  function normalizeSimpleCollection(data,source,label,base){
+    rememberSource(source,label);const arr=Array.isArray(data)?data:(data&&Array.isArray(data.games)?data.games:(data&&Array.isArray(data.items)?data.items:[]));
+    return arr.map((g,i)=>{if(typeof g==='string'){const url=resolveAssetUrl(g,base);return /^https?:\/\//i.test(url)?{id:source+'-'+i,name:cleanName(g.split('/').pop()),source,url,catalogSource:true}:null;}if(!g||typeof g!=='object')return null;const name=cleanName(g.title||g.name||g.label||g.game||g.id||g.file||''),rawUrl=g.url||g.href||g.link||g.src||g.path||g.file||'',url=resolveAssetUrl(rawUrl,base);if(!name||!/^https?:\/\//i.test(url)||String(rawUrl).startsWith('custom://'))return null;const thumb=resolveAssetUrl(g.thumbnail||g.image||g.cover||g.banner||g.icon||'',base);return {id:String(g.id||source+'-'+i),name,source,url,thumb,category:g.category||g.folder||'',type:g.type||g.entryType||g.contentType||'',kind:g.kind||'',isApp:g.isApp===true||g.is_app===true||g.application===true||g.app===true,description:g.description||'',catalogSource:true,fetchGame:g.fetchGame,frameFallback:g.frameFallback,crispScript:g.crispScript,...runtimeFields(g)};}).filter(Boolean);
+  }
+  const NOWGG_SEEDS=[
+    ['Roblox','https://nowgg.fun/apps/roblox-corporation/5349/roblox.html','https://images.unsplash.com/photo-1612287232269-231a44c74ea0?w=320&h=180&fit=crop'],
+    ['Subway Surfers','https://nowgg.fun/apps/sybo-games/subway-surfers.html','https://images.unsplash.com/photo-1579373903781-fd5c0c30c4cd?w=320&h=180&fit=crop'],
+    ['Among Us','https://nowgg.fun/apps/innersloth-llc/among-us.html','https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=320&h=180&fit=crop'],
+    ['Minecraft Trial','https://nowgg.fun/apps/mojang/minecraft-trial.html','https://images.unsplash.com/photo-1627856013091-fed6e4e30025?w=320&h=180&fit=crop'],
+    ['Geometry Dash Lite','https://nowgg.fun/apps/robtop-games/geometry-dash-lite.html','https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=320&h=180&fit=crop'],
+    ['Brawl Stars','https://nowgg.fun/apps/supercell/brawl-stars.html','https://images.unsplash.com/photo-1542751371-adc38448a05e?w=320&h=180&fit=crop'],
+    ['Garena Free Fire','https://nowgg.fun/apps/garena-international/free-fire.html','https://images.unsplash.com/photo-1579373903781-fd5c0c30c4cd?w=320&h=180&fit=crop']
+  ];
+  const NETTLE_SEEDS=[
+    ['Slope 3D','https://6kh0.github.io/projects/slope/index.html','https://6kh0.github.io/projects/slope/slope4.jpeg'],
+    ['1v1.LOL Building Battle','https://ynrbsu.github.io/assets/games/1v1lol/','https://ynrbsu.github.io/assets/games/1v1lol/splash.png'],
+    ['Retro Bowl','https://6kh0.github.io/projects/retro-bowl/index.html','https://6kh0.github.io/projects/retro-bowl/img/icon.png'],
+    ['Moto X3M Pool Party','https://ynrbsu.github.io/assets/games/5-pool-party/','https://ynrbsu.github.io/assets/games/5-pool-party/pp.jpeg'],
+    ['Cookie Clicker','https://6kh0.github.io/projects/cookie-clicker/index.html','https://6kh0.github.io/projects/cookie-clicker/cookie.png'],
+    ['Subway Surfers','https://6kh0.github.io/projects/subway-surfers/index.html','https://6kh0.github.io/projects/subway-surfers/splash.png'],
+    ['Geometry Dash Lite','https://6kh0.github.io/projects/geometry-dash/index.html','https://6kh0.github.io/projects/geometry-dash/images/geometrydash.png'],
+    ['BitLife Life Simulator','https://6kh0.github.io/projects/bitlife/index.html','https://6kh0.github.io/projects/bitlife/icon.png']
+  ];
+  const EAGLER_SEEDS=[
+    ['Eaglercraft 26.2 (u2)','https://eymenwsmc.pages.dev/262/index.html?v=u2-20261020'],['Eaglercraft 1.20.6 (Beta)','https://eymenwsmc.pages.dev/120/index.html?v=20260824-5430efd6'],['Eaglercraft 1.14.4 (u1)','https://eymenwsmc.pages.dev/114/index.html'],['Eaglercraft 1.12.2','https://gx-launcher.github.io/game/1.12.2/index.html'],['Eaglercraft 1.12.2 WASM','https://gx-launcher.github.io/game/1.12.2-wasm/index.html'],['EaglercraftX 1.8.8','https://gx-launcher.github.io/game/1.8.8/index.html'],['EaglercraftX 1.8.8 WASM-GC','https://gx-launcher.github.io/game/1.8.8-wasm/index.html'],['Eaglercraft 1.7.10 (u1)','https://eymenwsmc.pages.dev/r1710/'],['Eaglercraft 1.5.2','https://gx-launcher.github.io/game/1.5.2/index.html'],['Eaglercraft 1.5.2 WASM','https://gx-launcher.github.io/game/1.5.2-wasm/index.html'],['Eaglercraft 1.4.7 (u0)','https://eymenwsmc.pages.dev/r147/'],['Eaglercraft Beta 1.7.3','https://gx-launcher.github.io/game/beta-1.7.3/index.html'],['Eaglercraft Beta 1.6.4 (u0)','https://eymenwsmc.pages.dev/beta6/'],['Eaglercraft Beta 1.5_01 (u0)','https://eymenwsmc.pages.dev/beta/'],['Eaglercraft Beta 1.3','https://gx-launcher.github.io/game/beta-1.3/index.html'],['Eaglercraft Alpha 1.2.6','https://gx-launcher.github.io/game/alpha-1.2.6/index.html'],['Eaglercraft Alpha 1.0.6_03 (u0)','https://eymenwsmc.pages.dev/alpha/'],['Eaglercraft Classic 0.30','https://gx-launcher.github.io/game/classic-0.3.0-wasm/index.html'],['GX-Client (Tournament PvP)','https://gx-launcher.github.io/game/GX-Client/index.html'],['Precision Client','https://gx-launcher.github.io/game/Precision%20Client/index.html'],['Eclipse Client','https://gx-launcher.github.io/game/Eclipse%20Client/index.html'],['Pixel Client','https://gx-launcher.github.io/game/Pixel%20Client/index.html']
+  ];
+  function seedSpecialCollections(){
+    const add=(source,label,rows)=>{rememberSource(source,label);const existing=new Set(items.filter(x=>x.source===source).map(x=>x.url));for(const [name,url,thumb=''] of rows){if(!existing.has(url)){items.push({id:source+'-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-'),name,source,url,thumb,catalogSource:true});existing.add(url);}}};
+    add('nettleweb','NettleWeb Games',NETTLE_SEEDS);
+    add('nowgg','NowGG Cloud',NOWGG_SEEDS);
+    add('eaglercraft','Eaglercraft Studio',EAGLER_SEEDS.map(([name,url])=>[name,url,'']));
+    rememberSource('zengs','ZenGS Cloud Library');rememberSource('emulator','WASM Emulator Hub');rememberSource('p2p','P2P GameWebSight');
+    addAppEntries([
+      {id:'app-zengs',name:'ZenGS Cloud Library',source:'zengs',url:'https://mathenphetamine.b-cdn.net/dist/',description:'Cloud collection hub integrated into the original Godly OS app.',kind:'portal',catalogSource:false,frameFallback:true},
+      {id:'app-wasm-emulator',name:'WASM Emulator Hub',source:'emulator',url:'https://mathenphetamine.b-cdn.net/dist/',description:'Browser emulator hub integrated into the original Godly OS app.',kind:'emulator',catalogSource:false,frameFallback:true},
+      {id:'app-nettleweb',name:'NettleWeb Portal',source:'nettleweb',url:'https://nettleweb.com/',description:'NettleWeb games and collection portal.',kind:'portal',catalogSource:false,frameFallback:true},
+      {id:'app-p2p',name:'P2P GameWebSight',source:'p2p',url:'https://bitbucket.org/p2p-alt-public/p2p-emis/raw/main/GameWebSight',description:'GameWebSight collection portal.',kind:'portal',catalogSource:false,frameFallback:true}
+    ]);
+  }
+  async function loadGodlyMasterCatalog(){try{const result=await fetchFirstCatalog(GODLY_CATALOGS),incoming=normalizeGodlyCatalog(result.data,result.url);let count=0;for(const it of incoming){if(!items.some(x=>x.source===it.source&&x.name.toLowerCase()===it.name.toLowerCase()&&x.url===it.url)){items.push(it);count++;}}masterCatalogLoaded=true;return {ok:true,count,url:result.url};}catch(error){return {ok:false,error:String(error?.message||error)};}}
+  async function loadExtraGodlyJson(source){const urls=GODLY_DATA[source];if(!urls)return {source,ok:false,count:0};try{const result=await fetchFirstCatalog(urls),normalized=normalizeSimpleCollection(result.data,source,FRIENDLY_SOURCES[source],result.url);let count=0;for(const it of normalized){if(!items.some(x=>x.source===it.source&&x.name.toLowerCase()===it.name.toLowerCase()&&x.url===it.url)){items.push(it);count++;}}return {source,ok:true,count};}catch{return {source,ok:false,count:0};}}
+  async function loadNebulaFallback(){if(items.some(x=>x.source==='nebula'))return;try{const result=await fetchFirstCatalog(['https://cdn.jsdelivr.net/gh/GoatTech-42/NEBULA-CDN@main/games.json']),arr=Array.isArray(result.data)?result.data:(result.data?.games||[]),rows=arr.map(g=>{const file=String(g.file||g.path||'');if(!file)return null;return {id:'nebula-'+(g.id||g.slug||file),name:cleanName(g.name||g.title||g.slug||file),source:'nebula',url:'https://cdn.jsdelivr.net/gh/GoatTech-42/NEBULA-CDN@main/'+file.replace(/^\//,''),thumb:g.image||g.thumbnail||'',category:g.category||g.folder||'',type:g.type||g.entryType||'',kind:g.kind||'',isApp:g.isApp===true||g.is_app===true||g.app===true,catalogSource:true,...runtimeFields(g)};}).filter(Boolean);items.push(...rows);rememberSource('nebula','Nebula CDN');}catch{}}
+  function ensureLuminReady(){
+    if(luminReadyPromise)return luminReadyPromise;
+    luminReadyPromise=new Promise((resolve,reject)=>{const init=async()=>{try{const L=window.Lumin;if(!L||typeof L.init!=='function')throw new Error('LuminSDK did not expose its API.');await L.init({headless:true});resolve(L);}catch(error){reject(error);}};if(window.Lumin){init();return;}const script=document.createElement('script');script.src=viaEngine(LUMIN.script);script.async=true;script.onload=init;script.onerror=()=>reject(new Error('LuminSDK script could not load.'));document.head.appendChild(script);});
+    return luminReadyPromise;
+  }
+  async function loadLuminGlobalCatalog(){
+    if(luminGlobalLoading||luminGlobalLoaded)return;luminGlobalLoading=true;setCatalogDetail('Loading LuminSDK games…');
+    try{const L=await ensureLuminReady(),incoming=[],seen=new Set();let page=1,pages=1;while(page<=pages&&page<=30){const data=await L.getGames({page,limit:100,q:''}),games=Array.isArray(data?.games)?data.games:[];for(const g of games){if(!g||g.id===undefined||g.id===null)continue;const name=cleanName(g.name||g.title||g.id),key=String(g.id);if(!name||seen.has(key))continue;seen.add(key);incoming.push({id:'lumin-'+key,name,source:'luminsdk',luminGameId:g.id,image_token:g.image_token||g.imageToken||'',thumb:g.thumbnail||g.thumbnail_url||g.image||'',category:g.category||'',type:g.type||'',kind:g.kind||'',isApp:g.isApp===true||g.is_app===true||g.app===true,catalogSource:true,...runtimeFields(g)});}const reported=Number(data?.pages);pages=Number.isFinite(reported)&&reported>0?reported:Math.max(1,Math.ceil(Number(data?.total||games.length)/100));if(!games.length)break;page++;}const existing=new Set(items.filter(x=>x.source==='luminsdk').map(x=>String(x.luminGameId)));for(const it of incoming)if(!existing.has(String(it.luminGameId)))items.push(it);moveCatalogAppsOutOfGames();luminGlobalLoaded=true;rebuildDuplicateIndex();rebuildAppDuplicateIndex();sortGamesAZ(items);fillSourceSelect();renderGames($('#gameSearch').value);renderApps($('#appSearch').value);setCatalogDetail(`${incoming.length.toLocaleString()} LuminSDK entries loaded · duplicates grouped across sources`);}catch(error){setCatalogDetail('LuminSDK could not connect. Other collections remain available.');}finally{luminGlobalLoading=false;}
+  }
+  function setGameThumbnail(img,it,onFail){const fail=()=>{if(onFail)onFail();};if(it.thumb){const via=enginePath(it.thumb);artLoad(img,via&&/^https?:$/.test(location.protocol)?[it.thumb,via]:it.thumb,fail);return;}if(it.source==='luminsdk'&&it.image_token){ensureLuminReady().then(L=>L.getImageUrl(it.image_token)).then(url=>{if(url&&img.isConnected)artLoad(img,url,fail);else fail();}).catch(fail);}}
+  function matchesQuery(it,q){const query=String(q||'').trim().toLowerCase();if(!query)return true;return (it._ln||(it._ln=it.name.toLowerCase())).includes(query)||sourceLabel(it.source).toLowerCase().includes(query)||String(it.category||'').toLowerCase().includes(query);}
+  function fillSourceSelect(){const select=$('#gameSource'),previous=activeSource;select.innerHTML='<option value="all">all collections</option>';const counts=sourceCountMap();for(const id of [...counts.keys()].sort((a,b)=>sourceLabel(a).localeCompare(sourceLabel(b)))){const option=document.createElement('option');option.value=id;option.textContent=`${sourceLabel(id)} · ${counts.get(id).toLocaleString()}`;select.append(option);}select.value=[...counts.keys()].includes(previous)?previous:'all';activeSource=select.value;}
+  function setCatalogDetail(message){const detail=$('#catalogDetail');if(detail)detail.textContent=message;}
+  function renderGames(filter=''){
+    const root=$('#gameGrid');root.innerHTML='';const query=String(filter||'').trim().toLowerCase();
+    const matched=items.filter(it=>(activeSource==='all'||it.source===activeSource)&&matchesQuery(it,query));
+    const rows=groupVisibleGameRows(matched);const fragment=document.createDocumentFragment();
+    for(const row of rows.slice(0,visibleLimit)){
+      const it=row.item,options=row.options,multi=hasMultipleSources(options),card=document.createElement('button');card.type='button';card.className='game-card'+(options.some(x=>x.thumb||x.image_token)?' has-thumb':'');card.setAttribute('aria-label',multi?`Choose source for ${it.name}`:`Open ${it.name}`);
+      const art=document.createElement('div');art.className='game-art';const paletteIndex=Math.abs([...it.name].reduce((n,c)=>n+c.charCodeAt(0),0))%artPalette.length;art.style.setProperty('--art-a',artPalette[paletteIndex]);art.style.setProperty('--art-b','#101010');
+      const thumbSource=options.find(x=>x.thumb||x.image_token)||it;if(!settings.hideRemoteArtwork&&(thumbSource.thumb||thumbSource.image_token)){const img=document.createElement('img');img.className='catalog-thumb';img.alt='';img.loading='lazy';art.append(img);setGameThumbnail(img,thumbSource,()=>{img.remove();if(!art.querySelector('.frog-badge'))art.append(frogBadge());art.classList.add('thumb-failed');});}
+      const mark=document.createElement('span');mark.className='shape';mark.textContent=String(it.mark||it.name.slice(0,2).toUpperCase());const label=document.createElement('span');label.className='art-name';label.textContent=it.name;art.append(mark,label);card.append(art);
+      const sourcePill=document.createElement('span');sourcePill.className='game-source-pill'+(multi?' multi':'');sourcePill.textContent=multi?'MULTI SOURCED':sourceLabel(it.source);sourcePill.hidden=!multi&&(!it.source||it.source==='custom');sourcePill.title=multi?`Available from: ${sourceChoicesFor(options).map(x=>sourceLabel(x.source)).join(', ')}`:`From ${sourceLabel(it.source)}`;card.append(sourcePill);
+      const hover=document.createElement('div');hover.className='play-hover';hover.innerHTML='<span><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>';card.append(hover);
+      card.addEventListener('click',()=>openGame(it));fragment.append(card);
+    }
+    root.append(fragment);$('#gameCount').textContent=`${rows.length.toLocaleString()} unique games · ${matched.length.toLocaleString()} source entries · ${sourceCountMap().size.toLocaleString()} collections`;
+    $('#gameEmpty').style.display=rows.length?'none':'block';$('#gameMoreWrap').hidden=rows.length<=visibleLimit;$('#gameMore').textContent=`load ${Math.min(84,rows.length-visibleLimit).toLocaleString()} more games`;
+  }
+  function renderApps(filter=''){
+    const root=$('#appsGrid');root.innerHTML='';const query=String(filter||'').trim().toLowerCase();
+    let matches=apps.filter(app=>app.name.toLowerCase().includes(query)||sourceLabel(app.source).toLowerCase().includes(query)||String(app.description||'').toLowerCase().includes(query));
+    if(settings.sortAZ)matches.sort((a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:'base'})||sourceLabel(a.source).localeCompare(sourceLabel(b.source)));
+    const groups=new Map();for(const app of matches){const key=normalizeDuplicateName(app.name)||app.id;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(app);}
+    for(const group of groups.values()){
+      const app=group[0],multi=sourceChoicesFor(group).length>1,card=document.createElement('button');card.type='button';card.className='app-card';card.setAttribute('aria-label',multi?`Choose source for ${app.name}`:`Open ${app.name}`);card.title=app.name;card.style.setProperty('--app-tint',app.color||'#1f5a3a');
+      if(app.thumb&&!settings.hideRemoteArtwork){const img=document.createElement('img');img.className='app-thumb';img.alt='';img.loading='lazy';card.append(img);artLoad(img,app.thumb,()=>{img.remove();if(!card.querySelector('.app-fallback')){const fb=document.createElement('span');fb.className='app-fallback';fb.textContent=String(app.mark||app.name.split(/\s+/).map(part=>part[0]).join('').slice(0,2)).toUpperCase();card.prepend(fb);card.append(frogBadge());}});}else{const mark=document.createElement('span');mark.className='app-fallback';mark.textContent=String(app.mark||app.name.split(/\s+/).map(part=>part[0]).join('').slice(0,2)).toUpperCase();card.append(mark);}
+      const label=document.createElement('span');label.className='app-label';label.textContent=app.name;card.append(label);
+      const source=document.createElement('span');source.className='app-source-pill'+(multi?' multi':'');source.textContent=multi?'MULTI SOURCED':sourceLabel(app.source);card.append(source);
+      card.addEventListener('click',()=>openApp(app));root.append(card);
+    }
+    $('#appEmpty').style.display=root.children.length?'none':'block';
+    const count=$('#appCount');if(count)count.textContent=`${apps.length.toLocaleString()} tools and portals discovered from game collections`;
+  }
+  function openModal(title,content,modifier=''){$modalTitle.textContent=title;$modalBody.innerHTML=content;$('.modal').className='modal'+(modifier?' '+modifier:'');$modalBackdrop.classList.add('open');}
+  function closeModal(){$modalBackdrop.classList.remove('open');$('.modal').className='modal';}
+  $('#modalClose').addEventListener('click',closeModal);$modalBackdrop.addEventListener('click',event=>{if(event.target===$modalBackdrop)closeModal();});document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeModal();showPage('home');}});
+  let toastTimer;function toast(message){const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2300);}
+  function showPage(name){$$('.page').forEach(page=>page.classList.remove('active'));const target=$(`#page-${name}`);if(target)target.classList.add('active');document.body.classList.toggle('home-active',name==='home');$$('.nav-btn').forEach(button=>button.classList.toggle('active',button.dataset.page===name));$$('.dock-item[data-page]').forEach(button=>button.classList.toggle('active',button.dataset.page===name));$('.brand-mark')?.classList.toggle('active',name==='home');if(name==='games')renderGames($('#gameSearch').value);if(name==='apps')renderApps($('#appSearch').value);window.scrollTo({top:0,behavior:'smooth'});}
+  $$('[data-page]').forEach(button=>button.addEventListener('click',()=>showPage(button.dataset.page)));
+  let gameSearchTimer=0;$('#gameSearch').addEventListener('input',event=>{const value=event.target.value;clearTimeout(gameSearchTimer);gameSearchTimer=setTimeout(()=>{visibleLimit=84;renderGames(value);},items.length>20000?160:0);});
+  $('#gameSource').addEventListener('change',event=>{activeSource=event.target.value;visibleLimit=84;renderGames($('#gameSearch').value);});
+  $('#gameMore').addEventListener('click',()=>{visibleLimit+=84;renderGames($('#gameSearch').value);});
+  $('#refreshCatalog').addEventListener('click',()=>{items=[];apps=[];duplicateIndex=new WeakMap();appDuplicateIndex=new WeakMap();masterCatalogLoaded=false;luminGlobalLoaded=false;luminGlobalLoading=false;visibleLimit=84;loadCatalogs();toast('refreshing game collections');});
+  $('#appSearch').addEventListener('input',event=>renderApps(event.target.value));
+  function searchHome(){const q=$('#homeSearch').value.trim();if(!q){showPage('games');$('#gameSearch').focus();return;}const address=looksLikeUrl(q);if(address)return openInEngine(address);const lower=q.toLowerCase(),appMatch=apps.some(a=>a.name.toLowerCase().includes(lower)||sourceLabel(a.source).toLowerCase().includes(lower)),gameMatch=items.some(g=>matchesQuery(g,lower));if(!appMatch&&!gameMatch&&items.length)return openInEngine('https://duckduckgo.com/?q='+encodeURIComponent(q));if(appMatch&&!gameMatch){showPage('apps');$('#appSearch').value=q;renderApps(q);}else{showPage('games');$('#gameSearch').value=q;visibleLimit=84;renderGames(q);}}
+  $('#homeSearchGo').addEventListener('click',searchHome);$('#homeSearch').addEventListener('keydown',event=>{if(event.key==='Enter')searchHome();});
+
+  function openBlankGameWindow(title){
+    const win=window.open('about:blank','_blank');
+    if(!win){toast('allow pop-ups to launch games');return null;}
+    const doc=win.document;
+    doc.open();
+    doc.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>${escapeHtml(title)}</title><style>
+      *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#05090a}
+      #gameFrame{position:fixed;inset:0;width:100%;height:100%;display:block;border:0;background:#05090a}
+      #loadScreen{position:fixed;inset:0;z-index:2147483646;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(circle at 50% 40%,#10281a,#05090a 70%);color:#e8f5ec;font:600 18px/1.3 Inter,system-ui,sans-serif;text-align:center;padding:24px;transition:opacity .35s}
+      #loadScreen.done{opacity:0;pointer-events:none}
+      #loadScreen small{font-weight:500;font-size:13px;opacity:.6;max-width:420px}
+      .spin{width:46px;height:46px;border-radius:50%;border:4px solid rgba(125,255,168,.18);border-top-color:#7dffa8;animation:sp .8s linear infinite}
+      @keyframes sp{to{transform:rotate(360deg)}}
+      #fsBtn{position:fixed;left:12px;bottom:12px;z-index:2147483647;width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.45);color:#fff;font-size:18px;cursor:pointer;opacity:.35;transition:opacity .2s}
+      #fsBtn:hover{opacity:1}
+      #karphMark{position:fixed;right:16px;bottom:13px;z-index:2147483647;pointer-events:none;user-select:none;color:rgba(235,255,249,.055);font:800 25px/1 Inter,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;text-shadow:none;mix-blend-mode:screen}
+      @media(max-width:600px){#karphMark{right:10px;bottom:9px;font-size:20px}}
+    </style></head><body><iframe id="gameFrame" title="${escapeHtml(title)}" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write; accelerometer; gyroscope; magnetometer; screen-wake-lock; picture-in-picture; web-share; midi; xr-spatial-tracking" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe><div id="loadScreen"><div class="spin"></div><div id="loadText">Loading ${escapeHtml(title)} (through proxy)…</div><small id="loadSub">Your game will fill the whole screen when it is ready</small></div><button id="fsBtn" type="button" title="Fullscreen" aria-label="Fullscreen">⛶</button><div id="karphMark" aria-hidden="true">Karph</div>
+
+
+
+</body></html>`);
+    doc.close();
+    win.__karphRuntime={generation:0,loaded:false};
+    const frame=doc.getElementById('gameFrame');
+    const screen=doc.getElementById('loadScreen'),sub=doc.getElementById('loadSub');
+    const hideScreen=()=>{if(screen){screen.classList.add('done');win.setTimeout(()=>screen.remove(),450);}};
+    frame.addEventListener('load',()=>{
+      if(!frame.getAttribute('src')&&!frame.getAttribute('srcdoc'))return; // the empty frame's own first load
+      if(win.__karphRuntime)win.__karphRuntime.loaded=true;
+      hideScreen();
+    });
+    win.setTimeout(()=>{if(sub&&screen&&screen.isConnected)sub.textContent='Still loading… big games take a moment through the proxy';},8000);
+    win.setTimeout(hideScreen,45000);
+    const fs=doc.getElementById('fsBtn');
+    if(fs)fs.addEventListener('click',()=>{try{if(doc.fullscreenElement)doc.exitFullscreen();else doc.documentElement.requestFullscreen();}catch{}});
+    return win;
+  }
+  function baseForRuntime(item,url){
+    const value=item.baseUrl||item.baseURL||item.extra?.baseUrl||item.extra?.baseURL;
+    if(value){try{return new URL(value,url).href;}catch{}}
+    try{return new URL('.',url).href;}catch{return url;}
+  }
+  function isRemoteReference(value){
+    if(typeof value!=='string')return false;
+    const v=value.trim();
+    return /^(?:https?:)?\/\//i.test(v)||/^(?:\.\.\/|\.\/|\/)[^\s]+\.(?:html?|m?js|cjs|css)(?:[?#].*)?$/i.test(v)||(!/\s/.test(v)&&/\.(?:html?|m?js|cjs|css)(?:[?#].*)?$/i.test(v));
+  }
+  function runtimeFileMap(item){
+    const data={html:'',js:[],css:[],externalScripts:[],externalStyles:[],module:!!item.module};
+    const base=String(item.baseUrl||item.baseURL||item.extra?.baseUrl||item.extra?.baseURL||item.url||'');
+    const resolveRef=value=>{try{return new URL(String(value),base||location.href).href;}catch{return String(value);}};
+    const cssWithResolvedAssets=(source,stylesheetPath)=>{
+      const css=String(source||'');
+      let cssBase=base||location.href;
+      try{cssBase=resolveRef(stylesheetPath||item.cssFile||item.styleFile||item.extra?.cssFile||'style.css');}catch{}
+      const resolveCssUrl=value=>{
+        const raw=String(value||'').trim();
+        if(!raw||/^(?:data:|blob:|https?:|\/\/|#|var\()/i.test(raw))return raw;
+        try{return new URL(raw,cssBase).href;}catch{return raw;}
+      };
+      return css
+        .replace(/url\(\s*(["']?)([^"')]+)\1\s*\)/gi,(all,quote,value)=>`url("${resolveCssUrl(value)}")`)
+        .replace(/(@import\s+)(["'])([^"']+)\2/gi,(all,prefix,quote,value)=>prefix+'"'+resolveCssUrl(value)+'"');
+    };
+    const put=(kind,value,name='')=>{
+      if(value==null||value==='')return;
+      if(Array.isArray(value)){value.forEach((entry,index)=>put(kind,entry,entry?.name||entry?.path||name||String(index)));return;}
+      if(typeof value==='object'){
+        const objectPath=value.path||value.file||value.name||name;
+        if(value.content!=null||value.code!=null||value.text!=null){put(kind,value.content??value.code??value.text,objectPath);return;}
+        if(value.url||value.src||value.href){put(kind,value.url||value.src||value.href,objectPath);return;}
+        return;
+      }
+      const text=String(value);
+      if(isRemoteReference(text)){
+        const url=resolveRef(text);
+        if(kind==='js')data.externalScripts.push({url,module:/\.mjs(?:[?#]|$)/i.test(url)});
+        else if(kind==='css')data.externalStyles.push(url);
+        else if(kind==='html')data.htmlUrl=url;
+        return;
+      }
+      if(kind==='html'&&!data.html)data.html=text;
+      else if(kind==='js')data.js.push({code:text,module:data.module||/\.mjs$/i.test(name)});
+      else if(kind==='css')data.css.push(cssWithResolvedAssets(text,name));
+    };
+    put('html',item.html??item.htmlCode??item.htmlContent??item.markup??item.document??item.extra?.html,'index.html');
+    put('js',item.js??item.javascript??item.jsContent??item.script??item.sourceCode??item.gameCode??item.extra?.js??item.scripts??item.scriptUrl??item.jsUrl,String(item.scriptFile||item.jsFile||item.extra?.scriptFile||''));
+    put('css',item.css??item.cssContent??item.style??item.stylesheet??item.stylesheets??item.styles??item.styleUrl??item.cssUrl??item.extra?.css??item.extra?.stylesheets??item.extra?.style,'style.css');
+    const suppliedFiles=item.files||item.extra?.files;
+    if(suppliedFiles&&typeof suppliedFiles==='object'){
+      const entries=Array.isArray(suppliedFiles)?suppliedFiles.map((f,i)=>[String(f?.name||f?.path||i),f]):Object.entries(suppliedFiles);
+      for(const [name,file] of entries){
+        const key=String(name||file?.name||file?.path||'').toLowerCase();
+        if(/\.html?$/.test(key))put('html',file,name);
+        else if(/\.(?:m?js|cjs)$/.test(key))put('js',file,name);
+        else if(/\.css$/.test(key))put('css',file,name);
+      }
+    }
+    if(!data.html&&!data.js.length&&!data.css.length&&typeof item.code==='string'){
+      const source=item.code.trim();
+      if(looksLikeHtml(source))data.html=source;
+      else if(looksLikeCss(source))data.css.push(cssWithResolvedAssets(source,item.cssFile||item.styleFile||'style.css'));
+      else if(source)data.js.push({code:source,module:item.module===true});
+    }
+    return data;
+  }
+  function addRuntimeBase(html,base){
+    const existing=html.match(/<base\b([^>]*)>/i);
+    if(existing){
+      const href=existing[1].match(/\bhref\s*=\s*(["'])(.*?)\1/i);
+      if(!href)return html;
+      let absolute=href[2];
+      try{absolute=new URL(absolute,base||location.href).href;}catch{}
+      const replacement=existing[0].replace(href[0],'href="'+escapeHtml(absolute)+'"');
+      return html.replace(existing[0],replacement);
+    }
+    const safe=escapeHtml(base||'about:blank');
+    const tag='<base href="'+safe+'">';
+    if(/<head\b[^>]*>/i.test(html))return html.replace(/<head\b[^>]*>/i,match=>match+tag);
+    if(/<html\b[^>]*>/i.test(html))return html.replace(/<html\b[^>]*>/i,match=>match+'<head>'+tag+'</head>');
+    return '<!doctype html><html><head>'+tag+'</head><body>'+html+'</body></html>';
+  }
+  function looksLikeHtml(source){
+    const v=String(source||'').replace(/^\uFEFF/,'').replace(/^(?:\s|<!--[\s\S]*?-->)+/,'').trimStart();
+    return /^(?:<!doctype\s+html|<html\b|<head\b|<body\b|<\?xml\b)/i.test(v)||(/^<\w+[^>]*>[\s\S]*<\/\w+>\s*$/i.test(v)&&/<(?:canvas|script|div|main|section|style|meta|title|link)\b/i.test(v));
+  }
+  function looksLikeCss(source){
+    const v=String(source||'').replace(/^\uFEFF/,'').replace(/\/\*[\s\S]*?\*\//g,'').trim();
+    if(!v)return false;
+    if(/^@(?:charset|import|media|supports|font-face|(?:-[\w]+-)?keyframes|layer|container|page|property|namespace|tailwind|apply)\b/i.test(v))return true;
+    const selector=/^(?:(?:html|body|:root|:host|canvas|button|input|textarea|select|div|span|a|img|svg|iframe|main|section|header|footer|nav|form|label|p|h[1-6]|ul|li|ol|table|thead|tbody|tr|td|th|article|aside|details|summary|video|audio|source|progress|meter|small|strong|em|code|pre|blockquote|figure|figcaption)\b|[*.#:\[])/i.test(v);
+    const declaration=/\{[^{}]*\b(?:--[\w-]+|color|background(?:-[\w-]+)?|display|position|margin(?:-[\w-]+)?|padding(?:-[\w-]+)?|width|height|min-width|max-width|min-height|max-height|font(?:-[\w-]+)?|border(?:-[\w-]+)?|transform|opacity|z-index|grid(?:-[\w-]+)?|flex(?:-[\w-]+)?|animation(?:-[\w-]+)?|content|align-items|justify-content|overflow(?:-[\w-]+)?|box-shadow|filter|gap)\s*:/is.test(v);
+    return selector&&declaration;
+  }
+  function looksLikeJavaScript(source){
+    const v=String(source||'').trim();
+    if(!v||looksLikeHtml(v)||looksLikeCss(v))return false;
+    return /^(?:\/\*[\s\S]*?\*\/\s*)?(?:import\s|export\s|\(\s*function|\(\s*\(\s*\)|async\s+function|function\s|class\s|const\s|let\s|var\s|window\.|document\.|console\.|\(\s*\(\s*\)=>|\(\s*function\s*\()/m.test(v)||/\b(?:requestAnimationFrame|addEventListener|getElementById|getContext|createElement)\s*\(/.test(v);
+  }
+  function decodeHtmlSnippet(value){
+    const box=document.createElement('textarea');box.innerHTML=value;return box.value;
+  }
+  function extractCodeFromViewerPage(source){
+    const match=String(source||'').match(/<(?:pre|code)\b[^>]*>([\s\S]*?)<\/(?:pre|code)>/i);
+    if(!match)return '';
+    const decoded=decodeHtmlSnippet(match[1].replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,''));
+    return looksLikeJavaScript(decoded)?decoded:'';
+  }
+  function makeJsShell(code,base,moduleScripts=[],styleTexts=[]){
+    const ids=new Set(['app','root']);
+    const selectors=[...String(code||'').matchAll(/(?:getElementById\s*\(\s*|querySelector\s*\(\s*['"]#)([\w:.-]+)/g)];
+    selectors.forEach(match=>ids.add(match[1]));
+    const usesCanvas=/getContext\s*\(\s*['"](?:2d|webgl|webgl2|bitmaprenderer)['"]/.test(code)||/HTMLCanvasElement|\bcanvas\b/i.test(code);
+    if(usesCanvas)ids.add('canvas');
+    const nodeMarkup=[...ids].map(id=>{
+      const tag=usesCanvas&&/(?:canvas|screen|stage|renderer|game)/i.test(id)?'canvas':'div';
+      return '<'+tag+' id="'+escapeHtml(id)+'"></'+tag+'>';
+    }).join('');
+    const styles=[
+      'html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}',
+      'body{position:relative}',
+      'canvas{display:block;max-width:100%;max-height:100%}',
+      '#app,#root,#game{position:relative;min-height:100%;width:100%}'
+    ].concat(styleTexts).join('\n');
+    const scripts=moduleScripts.map(entry=>'<script type="'+(entry.module?'module':'text/javascript')+'">'+String(entry.code).replace(/<\/script/gi,'<\\/script')+'<\/script>').join('\n');
+    const markup='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">'+(base?'<base href="'+escapeHtml(base)+'">':'')+'<style>'+styles.replace(/<\/style/gi,'<\\/style')+'</style></head><body>'+nodeMarkup+scripts+'</body></html>';
+    return markup;
+  }
+  function buildRuntimeDocument(item,url,files,resource=null){
+    const base=baseForRuntime(item,resource?.url||url);
+    let html=files.html;
+    let js=files.js.slice(),css=files.css.slice(),externalScripts=files.externalScripts.slice(),externalStyles=files.externalStyles.slice();
+    if(resource){
+      const source=resource.text||'';
+      if(resource.kind==='html'){
+        if(resource.contentType.includes('text/html')&&!resource.forceSrcdoc)return {url:resource.url||url};
+        html=source;
+      }else if(resource.kind==='js')js.push({code:source,module:resource.module});
+      else if(resource.kind==='css')css.push(source);
+      else if(resource.kind==='json'){
+        try{
+          const parsed=JSON.parse(source);
+          const nested=runtimeFileMap({...item,...parsed,extra:{...(item.extra||{}),...(parsed.extra||{})}});
+          html=html||nested.html;js=js.concat(nested.js);css=css.concat(nested.css);externalScripts=externalScripts.concat(nested.externalScripts);externalStyles=externalStyles.concat(nested.externalStyles);
+        }catch{}
+      }
+    }
+    if(!html&&!js.length&&!css.length&&!externalScripts.length&&!externalStyles.length)return {url:files.htmlUrl||url};
+    if(!html&&js.length){
+      html=makeJsShell(js[0]?.code||'',base,js,css);
+      js=[];css=[];
+    }else if(!html){
+      html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="app"></div><div id="root"></div><div id="game"></div></body></html>';
+    }
+    html=addRuntimeBase(html,base);
+    const styles=css.length?'<style>'+css.join('\n').replace(/<\/style/gi,'<\\/style')+'</style>':'';
+    const scriptTags=js.map(entry=>'<script'+(entry.module?' type="module"':'')+'>'+String(entry.code).replace(/<\/script/gi,'<\\/script')+'<\/script>').join('\n');
+    const linkTags=externalStyles.map(href=>'<link rel="stylesheet" href="'+escapeHtml(href)+'">').join('\n');
+    const externalTags=externalScripts.map(entry=>'<script '+(entry.module?'type="module" ':'defer ')+'src="'+escapeHtml(entry.url)+'"><\/script>').join('\n');
+    const injection=styles+linkTags;
+    if(injection){if(/<\/head>/i.test(html))html=html.replace(/<\/head>/i,injection+'</head>');else html=html.replace(/<body\b[^>]*>/i,tag=>tag+injection);}
+    const allScripts=scriptTags+externalTags;
+    if(allScripts){if(/<\/body>/i.test(html))html=html.replace(/<\/body>/i,allScripts+'</body>');else html+=allScripts;}
+    return {srcdoc:html};
+  }
+  async function fetchRuntimeResource(url,timeout=8500){
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
+    try{
+      const response=await fetch(url,{method:'GET',mode:'cors',credentials:'omit',cache:'no-store',redirect:'follow',signal:controller.signal});
+      if(!response.ok)throw new Error('HTTP '+response.status);
+      const contentType=String(response.headers.get('content-type')||'').toLowerCase();
+      const text=await response.text();
+      const finalUrl=response.url||url;
+      const path=(()=>{try{return new URL(finalUrl).pathname.toLowerCase();}catch{return ''}})();
+      let kind='unknown',forceSrcdoc=false;
+      const extracted=extractCodeFromViewerPage(text);
+      if(extracted){kind='js';return {kind,text:extracted,url:finalUrl,contentType,module:/\.mjs$/.test(path),forceSrcdoc:true};}
+      if(looksLikeHtml(text))kind='html';
+      else if(/text\/css/.test(contentType)||/\.css$/.test(path)||looksLikeCss(text))kind='css';
+      else if(/json/.test(contentType)||/\.json$/.test(path))kind='json';
+      else if(/(?:javascript|ecmascript)/.test(contentType)||/\.(?:m?js|cjs)$/.test(path)||looksLikeJavaScript(text)||(/(?:text\/plain|application\/octet-stream)/.test(contentType)&&text.trim().length>0))kind='js';
+      if(kind==='html'&&!contentType.includes('text/html'))forceSrcdoc=true;
+      return {kind,text,url:finalUrl,contentType,module:/\.mjs$/.test(path)||/^\s*(?:import\s|export\s)/m.test(text),forceSrcdoc};
+    }finally{clearTimeout(timer);}
+  }
+  async function resolveRuntimeUrl(item){
+    if(item.source==='luminsdk'){
+      const L=await ensureLuminReady();
+      const playable=await L.getGameUrl(item.luminGameId);
+      if(!playable?.url)throw new Error('LuminSDK did not return a playable URL.');
+      return playable.url;
+    }
+    return item.url;
+  }
+  async function hydrateGame(win,it){
+    if(!win||win.closed)return;
+    const frame=win.document.getElementById('gameFrame');
+    const runtime=win.__karphRuntime||(win.__karphRuntime={generation:0,loaded:false});
+    if(!frame)return;
+    const generation=++runtime.generation;runtime.loaded=false;
+    try{
+      const url=await resolveRuntimeUrl(it);
+      if(win.closed||generation!==runtime.generation)return;
+      if(!/^https?:\/\//i.test(String(url||'')))throw new Error('Invalid game URL');
+      if((settings.useEngine||settings.proxyGames)&&/^https?:$/.test(location.protocol)&&enginePath(url)){frame.removeAttribute('srcdoc');frame.src=location.origin+enginePath(url);return;}
+      if(it.frameFallback===true){frame.src=url;return;}
+      const files=runtimeFileMap(it);
+      let resource=null;
+      const explicitRuntime=!!(files.html||files.js.length||files.css.length||files.externalScripts.length||files.externalStyles.length);
+      if(!explicitRuntime){
+        try{resource=await fetchRuntimeResource(url);}catch(error){
+          const path=(()=>{try{return new URL(url).pathname.toLowerCase();}catch{return ''}})();
+          if(/\.(?:m?js|cjs)$/.test(path)){
+            files.externalScripts.push({url,module:/\.mjs$/.test(path)});
+          }else if(/\.css$/.test(path))files.externalStyles.push(url);
+          else resource=null;
+        }
+      }
+      if(win.closed||generation!==runtime.generation)return;
+      const runnable=buildRuntimeDocument(it,url,files,resource);
+      if(win.closed||generation!==runtime.generation)return;
+      if(runnable.srcdoc!==undefined){frame.removeAttribute('src');frame.srcdoc=runnable.srcdoc;}
+      else{frame.removeAttribute('srcdoc');frame.src=runnable.url||url;}
+    }catch(error){
+      console.error('Karph game runtime could not start '+it.name,error);
+    }
+  }
+  function launchGameDirect(it){
+    const win=openBlankGameWindow(it.name);if(!win)return;
+    hydrateGame(win,it);
+  }
+  function openGame(it){const options=sourceChoicesFor(duplicateOptionsFor(it),it);if(options.length>1){
+      const rows=options.map(candidate=>`<button class="source-choice" type="button" data-choice="${escapeHtml(candidate.id)}"><span><strong>${escapeHtml(sourceLabel(candidate.source))}</strong><small>${escapeHtml(candidate.url||'Source URL unavailable')}</small></span><span class="choice-arrow">↗</span></button>`).join('');
+      openModal('choose a source',`<p class="multi-intro"><strong style="color:#eee">${escapeHtml(it.name)}</strong> is available from ${options.length} collections. Pick the version you want to launch.</p><div class="source-choice-list">${rows}</div>`);
+      $$('.source-choice').forEach(button=>button.addEventListener('click',()=>{const chosen=options.find(candidate=>candidate.id===button.dataset.choice);if(chosen){closeModal();launchGameDirect(chosen);}}));
+    }else launchGameDirect(options[0]||it);}
+  function openApp(app){const options=sourceChoicesFor(appDuplicateOptionsFor(app),app);if(options.length>1){
+    const rows=options.map(candidate=>`<button class="source-choice" type="button" data-choice="${escapeHtml(candidate.id)}"><span><strong>${escapeHtml(sourceLabel(candidate.source))}</strong><small>${escapeHtml(candidate.url||'Source URL unavailable')}</small></span><span class="choice-arrow">↗</span></button>`).join('');
+    openModal('choose an app source',`<p class="multi-intro"><strong style="color:#eee">${escapeHtml(app.name)}</strong> is available from ${options.length} collections. Pick the version you want to open.</p><div class="source-choice-list">${rows}</div>`);
+    $$('.source-choice').forEach(button=>button.addEventListener('click',()=>{const chosen=options.find(candidate=>candidate.id===button.dataset.choice);if(chosen){closeModal();launchGameDirect(chosen);}}));
+  }else launchGameDirect(options[0]||app);}
+
+  function openAddGame(){openModal('add a game',`<p>Add a game link to your personal arcade. ${settings.sessionOnlyGames?'Session-only mode is on, so this link will disappear when the page is closed.':'This link will be saved on this device.'}</p><label class="form-field">game name<input id="customName" maxlength="48" placeholder="e.g. my favorite game"></label><label class="form-field">game URL<input id="customUrl" type="url" placeholder="https://example.com" required></label><button class="modal-action" id="saveCustomGame">add to games</button>`);$('#saveCustomGame').addEventListener('click',()=>{const name=$('#customName').value.trim(),raw=$('#customUrl').value.trim();let url;try{url=new URL(raw);}catch{toast('enter a valid URL');return;}if(!name||!['http:','https:'].includes(url.protocol)){toast('add a name and a valid http(s) link');return;}const custom={id:'custom-'+Date.now(),name,mark:name.slice(0,2).toUpperCase(),bg:'#554332',url:url.href,source:'custom',tag:'custom',catalogSource:false};const saved=(()=>{try{return JSON.parse(localStorage.getItem('karphPondCustomGames')||'[]');}catch{return [];}})();if(!settings.sessionOnlyGames){saved.push(custom);localStorage.setItem('karphPondCustomGames',JSON.stringify(saved));}items.push(custom);rebuildDuplicateIndex();fillSourceSelect();renderGames($('#gameSearch').value);closeModal();showPage('games');toast(`${name} added to your games`);});}
+  $('#addGameBtn')?.addEventListener('click',openAddGame);
+
+  function copyText(text){if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>toast('copied to clipboard')).catch(()=>toast('could not copy'));else toast('clipboard is unavailable');}
+  function saveFeatureSettings(){try{localStorage.setItem('karphPondFeatureSettings',JSON.stringify(settings));}catch{}}
+  const TAB_CLOAKS={
+    Google:{title:'Google',icon:'https://www.google.com/favicon.ico'},
+    Canvas:{title:'Canvas',icon:'https://canvas.instructure.com/favicon.ico'},
+    Clever:{title:'Clever | Portal',icon:'https://clever.com/favicon.ico'},
+    Classroom:{title:'Google Classroom',icon:'https://classroom.google.com/favicon.ico'},
+    Drive:{title:'Google Drive',icon:'https://drive.google.com/favicon.ico'},
+    Gmail:{title:'Gmail',icon:'https://mail.google.com/favicon.ico'},
+    Calculator:{title:'Calculator',icon:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#222"/><rect x="12" y="9" width="40" height="13" rx="3" fill="#85c995"/><g fill="#eee"><rect x="12" y="29" width="9" height="9" rx="2"/><rect x="27" y="29" width="9" height="9" rx="2"/><rect x="42" y="29" width="9" height="9" rx="2"/><rect x="12" y="44" width="9" height="9" rx="2"/><rect x="27" y="44" width="9" height="9" rx="2"/><rect x="42" y="44" width="9" height="9" rx="2"/></g></svg>')},
+    Notes:{title:'Notes',icon:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#e8d98a"/><path d="M16 18h32M16 29h32M16 40h23" stroke="#514a32" stroke-width="4" stroke-linecap="round"/></svg>')},
+    'New Tab':{title:'New Tab',icon:''},
+    Blank:{title:'',icon:''},
+    Custom:{title:'',icon:''}
+  };
+  function setFavicon(url){
+    let link=document.querySelector('link[rel~="icon"]');
+    if(!link){link=document.createElement('link');link.rel='icon';document.head.appendChild(link);}
+    link.type='image/png';
+    link.href=(/^https?:/i.test(url||'')?viaEngine(url):url)||window.__karphDefaultFavicon||(window.__karphFrogImages&&window.__karphFrogImages[0])||'';
+  }
+  function applyCloakPreset(){if(settings.tabCloak==='Custom'){document.title=settings.customTitle||"Karph's Education and Learning";setFavicon(settings.customFavicon||'');}else{const preset=TAB_CLOAKS[settings.tabCloak]||TAB_CLOAKS.Google;document.title=preset.title||' ';setFavicon(preset.icon);}settings.cloakApplied=true;saveFeatureSettings();toast('tab cloak applied');}
+  function resetCloak(){document.title="Karph's Education and Learning";setFavicon('');settings.cloakApplied=false;saveFeatureSettings();toast('tab cloak reset');}
+  function applyCustomCloak(){const title=$('#customCloakTitle').value.trim(),icon=$('#customCloakIcon').value.trim();if(!title&&!icon){toast('enter a title or favicon URL');return;}if(icon){try{const u=new URL(icon);if(!['http:','https:','data:'].includes(u.protocol))throw new Error();}catch{toast('enter a valid favicon URL');return;}}document.title=title||"Karph's Education and Learning";setFavicon(icon);settings.customTitle=title;settings.customFavicon=icon;settings.cloakApplied=true;settings.tabCloak='custom';saveFeatureSettings();toast('custom cloak applied');}
+  function setToggleButtons(root,settingKey,value){const group=$(`[data-toggle-key="${settingKey}"]`,root);if(group)$$('button',group).forEach(button=>{const active=button.dataset.value===String(value);button.classList.toggle('selected',active);button.setAttribute('aria-pressed',String(active));});}
+  function applyDisplayPreferences(){
+    document.body.classList.toggle('mobile-sizer',!!settings.mobileSizer);
+    document.body.classList.toggle('reduce-motion',!!settings.reduceMotion);
+  }
+  function setFeature(key,value){
+    settings[key]=value;
+    if(key==='sessionOnlyGames'&&value){
+      try{localStorage.removeItem('karphPondCustomGames');}catch{}
+    }
+    saveFeatureSettings();
+    if(key==='particles'){
+      particlesEnabled=value;$('#stars').style.display=value?'block':'none';
+      if(value){drawStars(true);startParticleLoop();}else stopParticleLoop();
+    }
+    if(key==='mobileSizer')document.body.classList.toggle('mobile-sizer',value);
+    if(key==='sortAZ'){renderGames($('#gameSearch').value);renderApps($('#appSearch').value);}
+    if(key==='hideRemoteArtwork'){renderGames($('#gameSearch').value);renderApps($('#appSearch').value);}
+    if(key==='reduceMotion'){document.body.classList.toggle('reduce-motion',value);if(value)stopParticleLoop();else if(particlesEnabled)startParticleLoop();}
+  }
+  function bindToggle(key){
+    const group=$(`[data-toggle-key="${key}"]`),state=$(`#${key}State`);
+    if(!group)return;
+    const value=!!settings[key];setToggleButtons($('#settingsGrid'),key,value);
+    if(state)state.textContent=value?'enabled':'disabled';
+    $$('button',group).forEach(button=>button.addEventListener('click',()=>{
+      const next=button.dataset.value==='true';setFeature(key,next);setToggleButtons($('#settingsGrid'),key,next);
+      if(state)state.textContent=next?'enabled':'disabled';
+      if(key==='sessionOnlyGames'&&next)toast('custom game links will only last for this session');
+    }));
+  }
+  function showDebugMode(){
+    const sourceRows=[...sourceCountMap()].sort((a,b)=>a[0].localeCompare(b[0])).map(([id,count])=>`<div class="debug-source"><span>${escapeHtml(sourceLabel(id))}</span><strong>${count.toLocaleString()}</strong></div>`).join('');
+    const unique=groupVisibleGameRows(items).length;
+    openModal('debug mode',`<div class="debug-overview"><div><small>unique games</small><strong>${unique.toLocaleString()}</strong></div><div><small>source entries</small><strong>${items.length.toLocaleString()}</strong></div><div><small>apps & portals</small><strong>${apps.length.toLocaleString()}</strong></div><div><small>collections</small><strong>${sourceCountMap().size.toLocaleString()}</strong></div></div><p class="debug-subtitle">catalog status</p><p>${masterCatalogLoaded?'Godly OS catalog connected':'Godly OS catalog not confirmed'} · ${luminGlobalLoaded?'LuminSDK loaded':'LuminSDK not loaded'}</p><p>${escapeHtml(lastCatalogStatus.join(' · ')||'Catalogs have not finished loading.')}</p>${lastCatalogError?`<p class="catalog-warnings">${escapeHtml(lastCatalogError)}</p>`:''}<p class="debug-subtitle">entries by game collection</p><div class="debug-source-list">${sourceRows||'<p>No game catalog entries loaded.</p>'}</div><button class="modal-action" id="debugRefresh">refresh catalogs</button>`,'debug-modal');
+    $('#debugRefresh').addEventListener('click',()=>{closeModal();$('#refreshCatalog').click();});
+  }
+  function buildSettingsPanel(){
+    const cloakOptions=Object.keys(TAB_CLOAKS).map(value=>`<option value="${escapeHtml(value)}" ${settings.tabCloak===value?'selected':''}>${escapeHtml(value)}</option>`).join('');
+    openModal('settings',`<div class="settings-grid" id="settingsGrid">
+      <section class="settings-card"><h3>tab cloak</h3><select id="tabCloakPreset" class="settings-select">${cloakOptions}</select><div class="settings-actions"><button class="settings-action" id="setCloak">set cloak</button><button class="settings-action" id="resetCloak">reset cloak</button></div></section>
+      <section class="settings-card"><h3>custom cloak</h3><input id="customCloakTitle" class="settings-input" placeholder="title" maxlength="80" value="${escapeHtml(settings.customTitle||'')}"><input id="customCloakIcon" class="settings-input" placeholder="favicon URL" value="${escapeHtml(settings.customFavicon||'')}"><button class="settings-action wide" id="applyCustomCloak">apply custom cloak</button></section>
+      <section class="settings-card"><h3>particles</h3><div class="settings-actions" data-toggle-key="particles"><button class="settings-action" data-value="true">enable</button><button class="settings-action" data-value="false">disable</button></div><p class="settings-state" id="particlesState"></p><label class="settings-hint" for="particleDensity">particle density · <span id="particleDensityValue">${Number(settings.particleDensity)||92}%</span></label><input id="particleDensity" class="settings-range" type="range" min="30" max="180" value="${Number(settings.particleDensity)||92}"><label class="settings-hint" for="particleSpeed">particle drift · <span id="particleSpeedValue">${Number(settings.particleSpeed)||46}%</span></label><input id="particleSpeed" class="settings-range" type="range" min="0" max="100" value="${Number(settings.particleSpeed)||46}"></section>
+      <section class="settings-card"><h3>Kraphs Pond</h3><div class="settings-actions" data-toggle-key="useEngine"><button class="settings-action" data-value="true">use engine</button><button class="settings-action" data-value="false">load direct</button></div><p class="settings-state" id="useEngineState"></p><p class="settings-hint">Loads game lists and games through the Kraphs Pond proxy instead of connecting from your browser.</p><div class="settings-actions" data-toggle-key="proxyGames"><button class="settings-action" data-value="true">games via proxy</button><button class="settings-action" data-value="false">games direct</button></div><p class="settings-state" id="proxyGamesState"></p><p class="settings-hint">Always opens games through the proxy, even when the engine is off for game lists and artwork (keeps free-plan Worker use low).</p></section>
+      <section class="settings-card"><h3>mobile screen sizer</h3><div class="settings-actions" data-toggle-key="mobileSizer"><button class="settings-action" data-value="true">enable</button><button class="settings-action" data-value="false">disable</button></div><p class="settings-state" id="mobileSizerState"></p><p class="settings-hint">Preview the layout in a narrow, phone-sized column.</p></section>
+      <section class="settings-card"><h3>games sorted A–Z</h3><div class="settings-actions" data-toggle-key="sortAZ"><button class="settings-action" data-value="true">enable</button><button class="settings-action" data-value="false">disable</button></div><p class="settings-state" id="sortAZState"></p></section>
+      <section class="settings-card"><h3>privacy & data</h3><p class="settings-description">With Kraphs Pond on, game lists, artwork and games load through the Kraphs Pond proxy, so sites never see your address. Your custom links and preferences are stored only in this browser.</p><div class="settings-actions" data-toggle-key="sessionOnlyGames"><button class="settings-action" data-value="true">session only</button><button class="settings-action" data-value="false">save links</button></div><p class="settings-state" id="sessionOnlyGamesState"></p><div class="settings-actions" data-toggle-key="hideRemoteArtwork"><button class="settings-action" data-value="true">hide remote art</button><button class="settings-action" data-value="false">show remote art</button></div><p class="settings-state" id="hideRemoteArtworkState"></p><div class="settings-mini-actions"><button class="settings-action" id="clearSavedGames">delete saved game links</button></div></section>
+      <section class="settings-card"><h3>motion & interface</h3><div class="settings-actions" data-toggle-key="reduceMotion"><button class="settings-action" data-value="true">reduced motion</button><button class="settings-action" data-value="false">full motion</button></div><p class="settings-state" id="reduceMotionState"></p><p class="settings-hint">Use reduced motion for a calmer background with fewer moving elements.</p></section>
+      <section class="settings-card"><h3>data controls</h3><p class="settings-description">Remove local custom links or restore the original display preferences.</p><div class="settings-mini-actions"><button class="settings-action" id="clearAllPondData">clear all local data</button><button class="settings-action" id="resetDisplayPrefs">reset preferences</button></div><p class="settings-hint">This does not delete catalog entries hosted by their original sources.</p></section>
+      <section class="settings-card"><h3>debug</h3><button class="settings-action wide" id="enterDebug">enter debug mode</button><p class="settings-hint">View catalog counts and source connection status.</p></section>
+      <section class="settings-card settings-credit"><h3>credits</h3><p class="settings-description">Coded by I_codea because he felt like it</p><button type="button" class="settings-action wide" data-credit-sequence>play credits</button></section>
+    </div><p class="settings-footnote">Local preferences · No Karph's Pond account required · Settings stay in this browser.</p>`,'settings-modal');
+    $('#tabCloakPreset').addEventListener('change',event=>{settings.tabCloak=event.target.value;saveFeatureSettings();});
+    $('#setCloak').addEventListener('click',applyCloakPreset);$('#resetCloak').addEventListener('click',resetCloak);$('#applyCustomCloak').addEventListener('click',applyCustomCloak);
+    $('#particleDensity').addEventListener('input',event=>{settings.particleDensity=Number(event.target.value);starCount=settings.particleDensity;$('#particleDensityValue').textContent=starCount+'%';drawStars(true);saveFeatureSettings();});
+    $('#particleSpeed').addEventListener('input',event=>{settings.particleSpeed=Number(event.target.value);$('#particleSpeedValue').textContent=settings.particleSpeed+'%';saveFeatureSettings();});
+    for(const key of ['useEngine','proxyGames','particles','mobileSizer','sortAZ','sessionOnlyGames','hideRemoteArtwork','reduceMotion'])bindToggle(key);
+    $('#clearSavedGames').addEventListener('click',()=>{
+      if(!confirm('Delete all custom game links saved in this browser?'))return;
+      try{localStorage.removeItem('karphPondCustomGames');}catch{}
+      items=items.filter(item=>item.source!=='custom');rebuildDuplicateIndex();fillSourceSelect();renderGames($('#gameSearch').value);closeModal();toast('saved game links deleted');
+    });
+    $('#clearAllPondData').addEventListener('click',()=>{
+      if(!confirm('Clear custom game links and Karph Pond preferences from this browser?'))return;
+      ['karphPondCustomGames','karphPondFeatureSettings','karphPondStarDensity','karphPondReduceMotion'].forEach(key=>{try{localStorage.removeItem(key);}catch{}});
+      toast('local data cleared');closeModal();setTimeout(()=>location.reload(),250);
+    });
+    $('#resetDisplayPrefs').addEventListener('click',()=>{
+      if(!confirm('Restore the default Karph Pond display preferences? Your saved game links will remain.'))return;
+      try{localStorage.removeItem('karphPondFeatureSettings');localStorage.removeItem('karphPondStarDensity');localStorage.removeItem('karphPondReduceMotion');}catch{}
+      toast('display preferences reset');closeModal();setTimeout(()=>location.reload(),250);
+    });
+    $('#enterDebug').addEventListener('click',showDebugMode);
+  }
+  $('#settingsBtn').addEventListener('click',buildSettingsPanel);
+  function hexToRgba(hex,alpha){const n=parseInt(hex.slice(1),16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${alpha})`;}
+
+  $('#privacyLink').addEventListener('click',event=>{event.preventDefault();openModal('privacy policy',`<p>Karph's Pond has no account system. Display preferences and any saved custom game links stay in this browser. Catalogs and remote artwork may be fetched from their original public hosts; each game runs from its own source website.</p>`);});
+
+  const canvas=$('#stars'),ctx=canvas.getContext('2d',{alpha:true});
+  function particleCount(){return Math.max(24,Math.min(180,Math.round(starCount*(window.innerWidth<700?.62:1))));}
+  function makeParticle(){
+    const hue=[153,170,187,197][Math.floor(Math.random()*4)];
+    return {x:Math.random()*width,y:Math.random()*height,r:.45+Math.random()*1.55,a:.12+Math.random()*.32,phase:Math.random()*Math.PI*2,speed:.08+Math.random()*.28,drift:(Math.random()-.5)*.15,hue,glow:Math.random()<.16,twinkle:Math.random()*.8+.2};
+  }
+  function drawStars(reset=false){
+    const dpr=Math.min(window.devicePixelRatio||1,1.75);
+    if(!particlesEnabled){ctx.clearRect(0,0,canvas.width,canvas.height);return;}
+    if(reset||!width||!height){
+      width=window.innerWidth;height=window.innerHeight;
+      canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+      canvas.style.width=width+'px';canvas.style.height=height+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
+      const count=particleCount();stars=Array.from({length:count},makeParticle);ripples=[];lastParticleFrame=performance.now();
+    }
+    const now=performance.now(),dt=Math.min(2.4,Math.max(.25,(now-lastParticleFrame)/16.67));lastParticleFrame=now;
+    const time=now*.001,accent=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#91d6c2';
+    const reduced=document.body.classList.contains('reduce-motion');
+    ctx.clearRect(0,0,width,height);
+    for(const particle of stars){
+      if(!reduced){
+        particle.y-=particle.speed*(Number.isFinite(Number(settings.particleSpeed))?Number(settings.particleSpeed):46)/46*dt;
+        particle.x+= (particle.drift+Math.sin(time*.24+particle.phase)*.035)*dt;
+        if(particle.y<-12){particle.y=height+12;particle.x=Math.random()*width;}
+        if(particle.x<-12)particle.x=width+12;if(particle.x>width+12)particle.x=-12;
+      }
+      const pulse=reduced?1:.58+.42*Math.sin(time*.9+particle.phase);
+      const alpha=particle.a*pulse*particle.twinkle;
+      if(particle.glow){
+        const glow=ctx.createRadialGradient(particle.x,particle.y,0,particle.x,particle.y,particle.r*8);
+        glow.addColorStop(0,`hsla(${particle.hue},68%,78%,${alpha*.18})`);glow.addColorStop(1,`hsla(${particle.hue},68%,78%,0)`);
+        ctx.fillStyle=glow;ctx.beginPath();ctx.arc(particle.x,particle.y,particle.r*8,0,Math.PI*2);ctx.fill();
+      }
+      ctx.beginPath();ctx.arc(particle.x,particle.y,particle.r*(.8+pulse*.28),0,Math.PI*2);
+      ctx.fillStyle=`hsla(${particle.hue},54%,84%,${alpha*.72})`;ctx.fill();
+    }
+    for(let i=0;i<stars.length;i++){
+      const a=stars[i];if(a.r<1.05)continue;
+      for(let j=i+1;j<stars.length;j++){
+        const b=stars[j],dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy;
+        if(d2<82*82){const opacity=(1-Math.sqrt(d2)/82)*.055;ctx.strokeStyle=`rgba(139,216,197,${opacity})`;ctx.lineWidth=.55;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
+      }
+    }
+    if(pointer.x>-200&&pointer.y>-200){
+      const halo=ctx.createRadialGradient(pointer.x,pointer.y,0,pointer.x,pointer.y,170);
+      halo.addColorStop(0,'rgba(126,220,194,.075)');halo.addColorStop(1,'rgba(126,220,194,0)');
+      ctx.fillStyle=halo;ctx.beginPath();ctx.arc(pointer.x,pointer.y,170,0,Math.PI*2);ctx.fill();
+    }
+    const accentColor=accent.startsWith('#')?accent:'#91d6c2';
+    ripples=ripples.filter(r=>r.life<1);
+    for(const ripple of ripples){
+      if(!reduced)ripple.life+=.006*dt;
+      const radius=9+ripple.life*120,fade=(1-ripple.life)*.18;
+      ctx.strokeStyle=hexToRgba(accentColor,fade);ctx.lineWidth=1.1-ripple.life*.5;
+      ctx.beginPath();ctx.ellipse(ripple.x,ripple.y,radius*1.6,radius*.58,0,0,Math.PI*2);ctx.stroke();
+    }
+    if(!reduced&&now-lastAutoRipple>3100){
+      ripples.push({x:width*(.12+Math.random()*.76),y:height*(.35+Math.random()*.55),life:0});lastAutoRipple=now;
+      if(ripples.length>8)ripples.shift();
+    }
+  }
+  window.addEventListener('pointermove',event=>{pointer.x=event.clientX;pointer.y=event.clientY;},{passive:true});
+  window.addEventListener('pointerleave',()=>{pointer.x=-1000;pointer.y=-1000;});
+  window.addEventListener('click',event=>{if(!particlesEnabled||document.body.classList.contains('reduce-motion'))return;ripples.push({x:event.clientX,y:event.clientY,life:0});if(ripples.length>8)ripples.shift();});
+  window.addEventListener('resize',()=>drawStars(true));
+  applyDisplayPreferences();
+  particlesEnabled=!!settings.particles;$('#stars').style.display=particlesEnabled?'block':'none';
+  if(settings.cloakApplied){if(settings.tabCloak==='custom'){document.title=settings.customTitle||"Karph's Education and Learning";setFavicon(settings.customFavicon||'');}else{const cloak=TAB_CLOAKS[settings.tabCloak]||TAB_CLOAKS.Google;document.title=cloak.title||' ';setFavicon(cloak.icon);}}
+  drawStars(true);
+  function animateStars(){particleFrameId=0;if(!particlesEnabled||document.body.classList.contains('reduce-motion'))return;drawStars();particleFrameId=requestAnimationFrame(animateStars);}
+  function startParticleLoop(){if(particlesEnabled&&!document.body.classList.contains('reduce-motion')&&!particleFrameId)particleFrameId=requestAnimationFrame(animateStars);}
+  function stopParticleLoop(){if(particleFrameId){cancelAnimationFrame(particleFrameId);particleFrameId=0;}}
+  startParticleLoop();
+  // Web apps, launchers and portals (from the logo set and all_games_links.txt). They open in the same
+  // full-screen proxied window as games. [name, address, logo file or '', one line, collection]
+  const EXTRA_APPS=[
+    ['YouTube','https://www.youtube.com/','youtube','Videos and music','Web apps'],
+    ['YouTube Music','https://music.youtube.com/','music','Music streaming','Web apps'],
+    ['TikTok','https://www.tiktok.com/','tiktok','Short videos','Web apps'],
+    ['Instagram','https://www.instagram.com/','instagram','Photos and reels','Web apps'],
+    ['Snapchat','https://web.snapchat.com/','snapchat','Chat and stories','Web apps'],
+    ['Discord','https://discord.com/app','discord','Chat and communities','Web apps'],
+    ['Twitch','https://www.twitch.tv/','twitch','Live streams','Web apps'],
+    ['Kick','https://kick.com/','kick','Live streams','Web apps'],
+    ['Roblox','https://www.roblox.com/','roblox','Roblox website','Web apps'],
+    ['Geometry Dash','https://geometrydashlite.io/','geometrydash','Rhythm platformer','Web apps'],
+    ['Spotify','https://open.spotify.com/','','Music streaming','Web apps'],
+    ['Reddit','https://www.reddit.com/','','Communities','Web apps'],
+    ['Google','https://www.google.com/','','Search','Web apps'],
+    ['DuckDuckGo','https://duckduckgo.com/','','Private search','Web apps'],
+    ['Wikipedia','https://www.wikipedia.org/','','Encyclopedia','Web apps'],
+    ['HyperZ OS','https://hyperzteam555.github.io/hyperzos','','Desktop-style game portal','Portals'],
+    ['HyperZ Web','https://hyperzteam555.github.io/hyperzweb','','HyperZ browser portal','Portals'],
+    ['HyperZ Media','https://hyperzteam555.github.io/hyperzmedia','','HyperZ media portal','Portals'],
+    ['HyperZ Apps','https://hyperzteam555.github.io/hyperzhubapps/Apps/','','HyperZ apps and games','Portals'],
+    ['Nostalgia.fun','https://nostaligafun.pages.dev/','','Retro games portal','Portals'],
+    ['DuckMath','https://db2.duckmath.org/','','Math-class games portal','Portals'],
+    ['Unblocked Games (S3)','https://unblocked-games.s3.amazonaws.com/index.html','','Classic unblocked games','Portals'],
+    ['Cloudmoon','https://web.cloudmoonapp.com/','','Cloud phone games','Portals'],
+    ['Fern','https://d2mxyt8j2p6hed.cloudfront.net/','','Game launcher','Portals'],
+    ['Ruffle Flash Player','https://classroomlesson.github.io/basic-ruffle-player/','','Play Flash games','Portals'],
+    ['Astra: IXLL','https://ixll.creographix.at/','','Astra mirror','Mirrors'],
+    ['Astra: Trust','https://idkuhnametrust.graphicon.ru/','','Astra mirror','Mirrors'],
+    ['Astra: WebSDR','https://astra.websdr64.ru/','','Astra mirror','Mirrors'],
+    ['Astra: SKL','https://sklmiddleschool.dev.anarchy46.net/','','Astra mirror','Mirrors'],
+    ['Astra: Redlight','https://astra.redlight.li/','','Astra mirror','Mirrors'],
+    ['Insanity 1','https://insanity-v1-release.netlify.app/static/embed.html','','Oasis embed server','Mirrors'],
+    ['Insanity 3','https://insanity-v1-release.vercel.app/static/embed.html','','Oasis embed server','Mirrors'],
+    ['Insanity 5','https://insanity.purpleutilities.xyz/static/embed.html','','Oasis embed server','Mirrors']
+  ];
+  function seedExtraApps(){
+    const have=new Set(apps.map(a=>normalizeDuplicateName(a.name)));
+    for(const [name,url,logo,description,label] of EXTRA_APPS){
+      const key=normalizeDuplicateName(name);if(have.has(key))continue;have.add(key);
+      const source=normalizeSourceId(label);rememberSource(source,label);
+      apps.push({id:'xapp-'+key.replace(/ /g,'-'),name,url,source,thumb:logo?'/__halo/ui/logos/'+logo+'.svg':'',description,kind:'app',catalogSource:false,frameFallback:true});
+    }
+  }
+  async function loadCatalogs(){
+    setCatalogDetail('Connecting to UGS, GN-Math, KJ Math, Godly OS and other collections…');$('#gameCount').textContent='loading games and sources…';
+    const tasks=await Promise.allSettled([fetchJSON(UGS.catalog),fetchJSON(GN.catalog),fetchJSON(KJ.catalog),loadGodlyMasterCatalog(),loadExtraGodlyJson('sixkho'),loadExtraGodlyJson('ynrbsu'),loadExtraGodlyJson('vault')]);
+    const status=[];
+    if(tasks[0].status==='fulfilled'){items.push(...normalizeUGS(tasks[0].value));status.push('UGS');}else status.push('UGS unavailable');
+    if(tasks[1].status==='fulfilled'){items.push(...flattenGN(tasks[1].value));status.push('GN-Math');}else status.push('GN-Math unavailable');
+    if(tasks[2].status==='fulfilled'){items.push(...normalizeKJ(tasks[2].value));status.push('KJ Math');}else status.push('KJ Math unavailable');
+    for(let i=3;i<7;i++){if(tasks[i].status==='fulfilled'&&tasks[i].value?.ok){const result=tasks[i].value;if(result.count)status.push(`${sourceLabel(result.source||'other')} +${result.count}`);else if(i===3)status.push('Godly OS');}else if(i>3)status.push(`${['','','','Godly OS','6kh0','Ynrbsu','Game Vault'][i]} unavailable`);}
+    await loadNebulaFallback();seedSpecialCollections();moveCatalogAppsOutOfGames();seedExtraApps();
+    const seen=new Set();items=items.filter(it=>{const key=it.source+'|'+it.name.toLowerCase()+'|'+it.url;if(seen.has(key))return false;seen.add(key);return true;});
+    const saved=settings.sessionOnlyGames?[]:(()=>{try{return JSON.parse(localStorage.getItem('karphPondCustomGames')||'[]');}catch{return [];}})();for(const game of saved){const custom={...game,source:'custom',catalogSource:false};items.push(custom);rememberSource('custom','My Games');}
+    lastCatalogStatus=status.slice();rebuildDuplicateIndex();rebuildAppDuplicateIndex();sortGamesAZ(items);fillSourceSelect();renderGames($('#gameSearch').value);renderApps($('#appSearch').value);renderHomeStatus(status);
+    loadLuminGlobalCatalog();
+    loadExtraGames(status);
+  }
+  // The big CDN/HTML catalog (hub/games-extra.json, built by tools/build_extra_games.py from all_games.csv).
+  // A static file on this site: loaded after the first render, merged by address, and every game in it
+  // launches through the proxy (see hydrateGame).
+  let extraGamesLoading=false;
+  async function loadExtraGames(status){
+    if(extraGamesLoading)return;extraGamesLoading=true;
+    try{
+      setCatalogDetail('Loading the extra CDN game library…');
+      const response=await nativeFetch('/hub/games-extra.json',{cache:'force-cache'});if(!response.ok)throw new Error('HTTP '+response.status);
+      const data=await response.json(),ids=data.sources.map(label=>{const id=normalizeSourceId(label.replace(/^HALO OS\s*[·.-]\s*/i,''));rememberSource(id,FRIENDLY_SOURCES[id]||label.replace(/^HALO OS\s*[·.-]\s*/i,''));return id;});
+      const have=new Set();for(const it of items)if(it.url)have.add(it.url);let added=0;
+      for(const [name,url,si,thumb,kind] of data.rows){if(have.has(url))continue;have.add(url);items.push({id:'x'+added,name:cleanName(name)||name,url,thumb:thumb||'',source:ids[si],kind:kind||'',catalogSource:true,frameFallback:true});added++;}
+      if(added){status=(status||lastCatalogStatus).concat(`Extra library +${added.toLocaleString()}`);lastCatalogStatus=status.slice();rebuildDuplicateIndex();fillSourceSelect();renderGames($('#gameSearch').value);renderHomeStatus(status);}
+    }catch(error){console.warn('Extra game library unavailable',error);setCatalogDetail((lastCatalogStatus||[]).join(' · ')+'. Extra library unavailable.');}
+    finally{extraGamesLoading=false;}
+  }
+  function renderHomeStatus(status){const unique=groupVisibleGameRows(items).length,entries=items.length,sources=sourceCountMap().size;$('#gameCount').textContent=`${unique.toLocaleString()} unique games · ${entries.toLocaleString()} source entries · ${sources.toLocaleString()} collections`;
+    setCatalogDetail(`${status.join(' · ')}. Games with matching names are grouped into one MULTI SOURCED card; choose a source when launching.`);
+  }
+  loadCatalogs().catch(error=>{lastCatalogError=String(error?.message||error);setCatalogDetail('Could not connect to the game catalogs. '+lastCatalogError);$('#gameCount').textContent='catalog connection failed';});
+})();
+
+</script>
+<script id="pondBackgroundPlayback">
+(()=>{const v=document.getElementById('pondVideoBackground');if(!v)return;v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;const play=()=>{if(document.visibilityState==='hidden')return;const p=v.play();if(p&&p.catch)p.catch(()=>{});};v.addEventListener('canplay',play,{once:true});document.addEventListener('visibilitychange',play);window.addEventListener('pageshow',play);play();})();
+</script>
+
+<div id="karphCreditsSequence" aria-hidden="true">
+  <span class="credits-return-hint">ESC TO RETURN TO HOME</span>
+  <div class="credits-cinematic-stage">
+    <div class="credits-cinematic-name">
+      <span class="credits-cinematic-muted">Coded by</span>
+      <span class="credits-cinematic-author">I_codea</span>
+      <span class="credits-cinematic-muted credits-cinematic-tail">because he felt like it</span>
+    </div>
+    <div class="credits-cinematic-video-wrap"><video id="karphCreditsVideo" playsinline preload="metadata"><source src="/hub/media/8f390cea83.mp4" type="video/mp4"></video></div>
+  </div>
+  <button type="button" class="credits-cinematic-skip" id="karphCreditsSkip">SKIP</button>
+</div>
+<script id="karphCreditsSequenceRuntime">
+(()=>{
+  const triggerSelector='[data-credit-sequence]';
+  const overlay=document.getElementById('karphCreditsSequence');
+  const video=document.getElementById('karphCreditsVideo');
+  const skip=document.getElementById('karphCreditsSkip');
+  if(!overlay||!video||!skip)return;
+  let running=false,finishTimer=0,fadeTimer=0;
+  const goHome=()=>{
+    document.querySelectorAll('.page').forEach(page=>page.classList.remove('active'));
+    const home=document.getElementById('page-home');if(home)home.classList.add('active');
+    document.body.classList.add('home-active');
+    document.querySelectorAll('.nav-btn,.dock-item[data-page]').forEach(button=>button.classList.toggle('active',button.dataset.page==='home'));
+    const backdrop=document.querySelector('.modal-backdrop');if(backdrop)backdrop.classList.remove('open');
+    const modal=document.querySelector('.modal');if(modal)modal.className='modal';
+    window.scrollTo({top:0,behavior:'smooth'});
+  };
+  const finish=()=>{
+    if(!running)return;running=false;
+    clearTimeout(finishTimer);clearTimeout(fadeTimer);
+    overlay.classList.remove('is-active');overlay.setAttribute('aria-hidden','true');
+    try{video.pause();video.currentTime=0;}catch{}
+    fadeTimer=setTimeout(()=>{overlay.style.display='none';goHome();},950);
+  };
+  const start=()=>{
+    if(running)return;running=true;
+    clearTimeout(finishTimer);clearTimeout(fadeTimer);
+    overlay.style.display='flex';overlay.setAttribute('aria-hidden','false');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>overlay.classList.add('is-active')));
+    const backdrop=document.querySelector('.modal-backdrop');if(backdrop)backdrop.classList.remove('open');
+    const modal=document.querySelector('.modal');if(modal)modal.className='modal';
+    try{video.pause();video.currentTime=0;}catch{}
+    video.loop=false;video.muted=false;
+    const scheduleFallback=()=>{
+      clearTimeout(finishTimer);
+      const duration=Number.isFinite(video.duration)&&video.duration>0?video.duration*1000:11000;
+      finishTimer=setTimeout(finish,duration+700);
+    };
+    video.addEventListener('ended',finish,{once:true});
+    video.addEventListener('loadedmetadata',scheduleFallback,{once:true});
+    const playback=video.play();
+    if(playback&&typeof playback.catch==='function')playback.catch(()=>{video.muted=true;video.play().catch(()=>{});});
+    if(video.readyState>=1)scheduleFallback();
+    else finishTimer=setTimeout(finish,12000);
+  };
+  document.addEventListener('click',event=>{if(event.target.closest(triggerSelector))start();});
+  skip.addEventListener('click',finish);
+  document.addEventListener('keydown',event=>{if(running&&event.key==='Escape'){event.preventDefault();finish();}});
+  overlay.style.display='none';
+})();
+</script>
+<script src="/hub/frog-polish.js" defer></script>
+<script src="/hub/pond-max.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+# Render Blueprint: New > Blueprint, pick this repo.
+# / is the games hub. The Halo proxy works for every visitor, rate-limited per visitor (RATE_LIMIT).
+services:
+  - type: web
+    name: halo-engine
+    runtime: docker
+    plan: standard           # 1 CPU / 2 GB. The engine needs about 350 MB just to start, so the 512 MB plans (free, starter) are too tight
+    healthCheckPath: /healthz
+    envVars:
+      - key: ALLOW_OPEN_ACCESS
+        value: "1"           # the proxy is open to every visitor. To lock the browser and proxy
+                             # behind a password instead, delete this and add ACCESS_PASSWORD
+                             # (sync: false) as an env var in the dashboard.
+      - key: TRUST_PROXY
+        value: "1"
+      - key: RATE_LIMIT
+        value: "20"
+      - key: RATE_BURST
+        value: "80"
+      - key: CACHE_MB
+        value: "64"
+      - key: PREFETCH_MB
+        value: "32"
