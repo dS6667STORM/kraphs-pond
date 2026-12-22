@@ -1,0 +1,14 @@
+/* Browser fills the window */
+#page-browser.active #haloFrame{position:fixed;inset:0;width:100vw;height:100dvh;border:0;border-radius:0;z-index:800}
+#page-browser .browser-bar{display:none}
+#pond-back{display:none;position:fixed;left:10px;bottom:10px;z-index:900;padding:9px 16px;border-radius:999px;border:1px solid #ffffff30;background:#10261ce6;color:#eafff2;font:600 13px system-ui;cursor:pointer}
+body:has(#page-browser.active) #pond-back{display:block}
+@media(min-width:900px){body.pc-open #page-browser.active{padding-right:0!important}body.pc-open #page-browser.active #haloFrame{width:calc(100vw - 536px)}}
+/* Look */
+.dock-item{border-radius:14px;transition:background .15s,transform .15s}
+.dock-item:hover{background:#4ade8024;color:#eafff2!important;transform:translateY(-3px)}
+*:has(>.dock-item){background:#0b1a13cc;backdrop-filter:blur(16px);border:1px solid #a0ffc433;border-radius:22px;padding:6px;box-shadow:0 14px 40px #0008}
+input[type=search],.search-input{border-radius:999px!important;background:#0b1a13cc!important;border:1px solid #a0ffc455!important;box-shadow:0 10px 30px #0006}
+.page-heading h2{font-size:36px;letter-spacing:-.02em}
+/* An animated or filtered parent would trap the fixed frame inside itself */
+main:has(#page-browser.active),#page-browser.active{transform:none!important;animation:none!important;filter:none!important;backdrop-filter:none!important;contain:none!important;perspective:none!important;will-change:auto!important;position:static!important}

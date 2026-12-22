@@ -27,7 +27,7 @@ function createChat({ adminKey = '', keyOf, userOf, isBad }) {
     if (req.headers['x-pond-chat'] !== '1') return send(res, 403, { error: 'Not allowed.' });
     if (req.method === 'GET') {
       const after = url.searchParams.get('boot') === boot ? Number(url.searchParams.get('after')) || 0 : 0;
-      return send(res, 200, { boot, messages: messages.filter((m) => m.id > after) });
+      return send(res, 200, { boot, messages: messages.filter((m) => m.id > after), giphy: process.env.GIPHY_KEY || '' });
     }
     if (req.method === 'DELETE') {
       if (!sameKey(req.headers['x-chat-admin'])) return send(res, 403, { error: 'Not allowed.' });
@@ -47,13 +47,14 @@ function createChat({ adminKey = '', keyOf, userOf, isBad }) {
       let data;
       try { data = JSON.parse(body); } catch { data = null; }
       const name = userOf(req), text = clean(data?.text, 300);
+      const c = Number.isInteger(data?.c) && data.c >= 0 && data.c < 7 ? data.c : 0;
       if (!name) return send(res, 401, { error: 'Sign in to chat.' });
       if (!text) return send(res, 400, { error: 'Write a message first.' });
-      if (isBad(text)) return send(res, 400, { error: 'Keep it friendly.' });
+      if (!/^:giphy_[A-Za-z0-9]+:$/.test(text) && isBad(text)) return send(res, 400, { error: 'Keep it friendly.' });
       if (LINK.test(text)) return send(res, 400, { error: 'Links are not allowed.' });
       if (!limiter.take(keyOf(req)).ok) return send(res, 429, { error: 'Slow down a little.' });
-      messages.push({ id: next++, name, text, at: Date.now() });
-      if (messages.length > KEEP) messages.shift();
+      messages.push({ id: next++, name, text, c, at: Date.now() });
+      if (messages.filter((m) => m.c === c).length > KEEP) messages.splice(messages.findIndex((m) => m.c === c), 1);
       send(res, 200, { ok: true });
     });
   };
