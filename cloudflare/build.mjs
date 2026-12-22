@@ -10,6 +10,13 @@ put('hub/index.html', 'index.html'); put('hub/index.html', 'games/index.html'); 
 put('hub/cinema/index.html', 'cinema/index.html'); put('public/index.html', 'halo/index.html'); // /cinema, /halo
 walk(path.join(root, 'public'), (f) => { const r = path.relative(path.join(root, 'public'), f); if (r !== 'index.html') put('public/' + r, '__halo/ui/' + r); });
 
+// The hub page carries the loader's version and hash (hub/bootstrap.js checks them).
+const { default: manifest } = await import('../proxy/loader-manifest.js');
+for (const f of ['index.html', 'games/index.html', 'hub/index.html']) {
+  const file = path.join(dist, f);
+  fs.writeFileSync(file, manifest.stamp(fs.readFileSync(file, 'utf8'), fs.readFileSync(path.join(root, 'hub/loader.js')), process.env.LOADER_SOURCES));
+}
+
 // ---- Cloudflare-only tweaks (the Node server keeps its own behavior) ----
 const ov = (f) => path.join(import.meta.dirname, 'overlay', f);
 fs.copyFileSync(ov('cinema-proxy.js'), path.join(dist, 'hub/cinema/js/proxy.js'));

@@ -7,3 +7,4 @@ bench
 DEPLOY.md
 .github
 cloudflare
+data/users.json

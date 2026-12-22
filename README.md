@@ -4,7 +4,7 @@ A fast, private web browser that runs in a browser tab: tabs, an address bar, se
 history, bookmarks, profiles, a password manager and Chrome Web Store extensions. Sites
 load through this folder's own server.
 
-No other proxies, no VPN, no AI, no accounts and no chat.
+No other proxies, no VPN, no AI and no accounts. The Pond page has a small chat (turn it off with CHAT=0).
 
 ## Games hub
 Open `/` (or `/games`) for **Karph's Pond**, a games and apps library that runs through the engine:

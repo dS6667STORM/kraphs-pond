@@ -109,6 +109,7 @@ test('open mode: hub at /, browser at /halo, and games load through the proxy', 
   // Cloud metadata addresses stay blocked even with ALLOW_PRIVATE_HOSTS.
   const blocked = await request(port, { url: '/p/http/169.254.169.254/latest/meta-data/' });
   assert.equal(blocked.status, 403);
+  assert.match(blocked.body.toString(), /Address blocked/); // our refusal, not a network's 403
 });
 
 test('the hub sends nothing to other sites directly and has the browser built in', () => {

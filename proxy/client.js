@@ -980,9 +980,11 @@
 
   // ----- cookies: stored as "halo~<domain>~<name>" so each site only sees its own -----
   // Another profile than the first keeps its own jar: "halo.<profile>~<domain>~<name>".
+  // A per-site host (see proxy/split.js): __Host- cookies only, which no other host can plant.
+  var LOCKED = /^s-[0-9a-f]{32}\./.test(location.hostname);
   var JAR = (function () {
     var m = /(?:^|; )__halo_profile=([a-z0-9]{1,16})(?:;|$)/.exec(RAW_COOKIE);
-    return m && m[1] !== 'default' ? 'halo.' + m[1] + '~' : 'halo~';
+    return (LOCKED ? '__Host-' : '') + (m && m[1] !== 'default' ? 'halo.' + m[1] + '~' : 'halo~');
   })();
   function cookieMatches(key) {
     if (key.charAt(0) === '.') { var d = key.slice(1); return HOST === d || HOST.slice(-d.length - 1) === '.' + d; }
@@ -1006,7 +1008,7 @@
   // Over plain http (The browser on a LAN address, say) a browser silently drops cookies marked
   // Secure, SameSite=None or Partitioned, so sign-ins set from scripts wouldn't stick. The
   // server drops those attributes from Set-Cookie headers in the same case.
-  var INSECURE = location.protocol === 'http:' && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  var INSECURE = !LOCKED && location.protocol === 'http:' && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   guard(function () {
     var d = Object.getOwnPropertyDescriptor(Document.prototype, 'cookie');
     if (!d) return;
@@ -1044,6 +1046,10 @@
             continue;
           }
           attrs.push(p);
+        }
+        if (LOCKED) { // inside the Pond (another site) browsers keep only these
+          attrs = attrs.filter(function (a) { return !/^(samesite|secure|partitioned)\b/i.test(a); });
+          attrs.push('secure', 'samesite=none', 'partitioned');
         }
         d.set.call(this, JAR + key + '~' + parts[0].trim() + '; ' + attrs.join('; '));
       }

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+<script src="/hub/bootstrap.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#06150d" />
 <meta name="description" content="Karph's Education and Learning — a multi-source game and app collection." />
@@ -1121,7 +1122,9 @@ html::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(3,10,6
   }
   function enginePath(raw){try{const u=new URL(raw,location.href);if(u.protocol!=='http:'&&u.protocol!=='https:')return '';if(u.origin===location.origin)return '';return '/p/'+u.protocol.slice(0,-1)+'/'+u.host+u.pathname+u.search+u.hash;}catch{return '';}}
   function looksLikeUrl(q){if(/\s/.test(q))return '';if(/^https?:\/\/\S+$/i.test(q))return q;if(/^(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:[\/?#]\S*)?$/i.test(q))return 'https://'+q;return '';}
-  function openInEngine(url){const proxied=enginePath(url);if(!proxied)return;const id=Math.random().toString(36).slice(2);try{localStorage.setItem('halo-gk-handoff',JSON.stringify({id,url,at:Date.now()}));showPage('browser');ensureHaloFrame('/halo?open='+id);}catch{location.href=proxied;}}
+  function openInEngine(url){if(!enginePath(url))return;showPage('browser');KrapsLoader.browse(url);}
+  // The loader arrives on its own time; until then bootstrap.js holds this call.
+  addEventListener('DOMContentLoaded',()=>KrapsLoader.init(openInEngine));
   // Everything this page asks of another site goes through Kraphs Pond (/p/): game lists,
   // artwork, the LuminSDK script and the SDK's own requests, and games. When the engine is
   // switched off in settings, or there is no engine behind this page (opened as a plain file),
@@ -1150,7 +1153,7 @@ html::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(3,10,6
   const nativeXhrOpen=XMLHttpRequest.prototype.open;
   XMLHttpRequest.prototype.open=function(method,url,...rest){try{if(settings.useEngine&&engineUp!==false){const routed=enginePath(String(url));if(routed)url=routed;}}catch{}return nativeXhrOpen.call(this,method,url,...rest);};
   async function fetchWithTimeout(url,timeout=12000){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);try{return await fetch(url,{cache:'no-store',signal:controller.signal});}finally{clearTimeout(timer);}}
-  function ensureHaloFrame(src){const frame=$('#haloFrame');if(!frame)return;if(src||!frame.getAttribute('src'))frame.src=src||'/halo';}
+  function ensureHaloFrame(src){const frame=$('#haloFrame');if(!frame)return;if(!src&&window.KrapsLoader&&KrapsLoader.start)return KrapsLoader.start();if(src||!frame.getAttribute('src'))frame.src=src||'/halo';}
   const baseShowPage=showPage;
   showPage=function(name){baseShowPage(name);if(name==='browser')ensureHaloFrame();};
   async function fetchJSON(url){const response=await fetchWithTimeout(url);if(!response.ok)throw new Error('HTTP '+response.status);const raw=await response.text();try{return JSON.parse(raw);}catch{const match=raw.match(/(?:const|let|var)\s+\w+\s*=\s*(\[[\s\S]*?\]|\{[\s\S]*?\})\s*;?/);if(match){try{return (new Function('return ('+match[1]+')'))();}catch{}}throw new Error('Catalog format not recognized');}}
@@ -1260,232 +1263,6 @@ html::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(3,10,6
   function searchHome(){const q=$('#homeSearch').value.trim();if(!q){showPage('games');$('#gameSearch').focus();return;}const address=looksLikeUrl(q);if(address)return openInEngine(address);const lower=q.toLowerCase(),appMatch=apps.some(a=>a.name.toLowerCase().includes(lower)||sourceLabel(a.source).toLowerCase().includes(lower)),gameMatch=items.some(g=>matchesQuery(g,lower));if(!appMatch&&!gameMatch&&items.length)return openInEngine('https://duckduckgo.com/?q='+encodeURIComponent(q));if(appMatch&&!gameMatch){showPage('apps');$('#appSearch').value=q;renderApps(q);}else{showPage('games');$('#gameSearch').value=q;visibleLimit=84;renderGames(q);}}
   $('#homeSearchGo').addEventListener('click',searchHome);$('#homeSearch').addEventListener('keydown',event=>{if(event.key==='Enter')searchHome();});
 
-  function openBlankGameWindow(title){
-    const win=window.open('about:blank','_blank');
-    if(!win){toast('allow pop-ups to launch games');return null;}
-    const doc=win.document;
-    doc.open();
-    doc.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>${escapeHtml(title)}</title><style>
-      *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#05090a}
-      #gameFrame{position:fixed;inset:0;width:100%;height:100%;display:block;border:0;background:#05090a}
-      #loadScreen{position:fixed;inset:0;z-index:2147483646;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(circle at 50% 40%,#10281a,#05090a 70%);color:#e8f5ec;font:600 18px/1.3 Inter,system-ui,sans-serif;text-align:center;padding:24px;transition:opacity .35s}
-      #loadScreen.done{opacity:0;pointer-events:none}
-      #loadScreen small{font-weight:500;font-size:13px;opacity:.6;max-width:420px}
-      .spin{width:46px;height:46px;border-radius:50%;border:4px solid rgba(125,255,168,.18);border-top-color:#7dffa8;animation:sp .8s linear infinite}
-      @keyframes sp{to{transform:rotate(360deg)}}
-      #fsBtn{position:fixed;left:12px;bottom:12px;z-index:2147483647;width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.45);color:#fff;font-size:18px;cursor:pointer;opacity:.35;transition:opacity .2s}
-      #fsBtn:hover{opacity:1}
-      #karphMark{position:fixed;right:16px;bottom:13px;z-index:2147483647;pointer-events:none;user-select:none;color:rgba(235,255,249,.055);font:800 25px/1 Inter,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;text-shadow:none;mix-blend-mode:screen}
-      @media(max-width:600px){#karphMark{right:10px;bottom:9px;font-size:20px}}
-    </style></head><body><iframe id="gameFrame" title="${escapeHtml(title)}" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write; accelerometer; gyroscope; magnetometer; screen-wake-lock; picture-in-picture; web-share; midi; xr-spatial-tracking" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe><div id="loadScreen"><div class="spin"></div><div id="loadText">Loading ${escapeHtml(title)} (through proxy)…</div><small id="loadSub">Your game will fill the whole screen when it is ready</small></div><button id="fsBtn" type="button" title="Fullscreen" aria-label="Fullscreen">⛶</button><div id="karphMark" aria-hidden="true">Karph</div>
-
-
-
-</body></html>`);
-    doc.close();
-    win.__karphRuntime={generation:0,loaded:false};
-    const frame=doc.getElementById('gameFrame');
-    const screen=doc.getElementById('loadScreen'),sub=doc.getElementById('loadSub');
-    const hideScreen=()=>{if(screen){screen.classList.add('done');win.setTimeout(()=>screen.remove(),450);}};
-    frame.addEventListener('load',()=>{
-      if(!frame.getAttribute('src')&&!frame.getAttribute('srcdoc'))return; // the empty frame's own first load
-      if(win.__karphRuntime)win.__karphRuntime.loaded=true;
-      hideScreen();
-    });
-    win.setTimeout(()=>{if(sub&&screen&&screen.isConnected)sub.textContent='Still loading… big games take a moment through the proxy';},8000);
-    win.setTimeout(hideScreen,45000);
-    const fs=doc.getElementById('fsBtn');
-    if(fs)fs.addEventListener('click',()=>{try{if(doc.fullscreenElement)doc.exitFullscreen();else doc.documentElement.requestFullscreen();}catch{}});
-    return win;
-  }
-  function baseForRuntime(item,url){
-    const value=item.baseUrl||item.baseURL||item.extra?.baseUrl||item.extra?.baseURL;
-    if(value){try{return new URL(value,url).href;}catch{}}
-    try{return new URL('.',url).href;}catch{return url;}
-  }
-  function isRemoteReference(value){
-    if(typeof value!=='string')return false;
-    const v=value.trim();
-    return /^(?:https?:)?\/\//i.test(v)||/^(?:\.\.\/|\.\/|\/)[^\s]+\.(?:html?|m?js|cjs|css)(?:[?#].*)?$/i.test(v)||(!/\s/.test(v)&&/\.(?:html?|m?js|cjs|css)(?:[?#].*)?$/i.test(v));
-  }
-  function runtimeFileMap(item){
-    const data={html:'',js:[],css:[],externalScripts:[],externalStyles:[],module:!!item.module};
-    const base=String(item.baseUrl||item.baseURL||item.extra?.baseUrl||item.extra?.baseURL||item.url||'');
-    const resolveRef=value=>{try{return new URL(String(value),base||location.href).href;}catch{return String(value);}};
-    const cssWithResolvedAssets=(source,stylesheetPath)=>{
-      const css=String(source||'');
-      let cssBase=base||location.href;
-      try{cssBase=resolveRef(stylesheetPath||item.cssFile||item.styleFile||item.extra?.cssFile||'style.css');}catch{}
-      const resolveCssUrl=value=>{
-        const raw=String(value||'').trim();
-        if(!raw||/^(?:data:|blob:|https?:|\/\/|#|var\()/i.test(raw))return raw;
-        try{return new URL(raw,cssBase).href;}catch{return raw;}
-      };
-      return css
-        .replace(/url\(\s*(["']?)([^"')]+)\1\s*\)/gi,(all,quote,value)=>`url("${resolveCssUrl(value)}")`)
-        .replace(/(@import\s+)(["'])([^"']+)\2/gi,(all,prefix,quote,value)=>prefix+'"'+resolveCssUrl(value)+'"');
-    };
-    const put=(kind,value,name='')=>{
-      if(value==null||value==='')return;
-      if(Array.isArray(value)){value.forEach((entry,index)=>put(kind,entry,entry?.name||entry?.path||name||String(index)));return;}
-      if(typeof value==='object'){
-        const objectPath=value.path||value.file||value.name||name;
-        if(value.content!=null||value.code!=null||value.text!=null){put(kind,value.content??value.code??value.text,objectPath);return;}
-        if(value.url||value.src||value.href){put(kind,value.url||value.src||value.href,objectPath);return;}
-        return;
-      }
-      const text=String(value);
-      if(isRemoteReference(text)){
-        const url=resolveRef(text);
-        if(kind==='js')data.externalScripts.push({url,module:/\.mjs(?:[?#]|$)/i.test(url)});
-        else if(kind==='css')data.externalStyles.push(url);
-        else if(kind==='html')data.htmlUrl=url;
-        return;
-      }
-      if(kind==='html'&&!data.html)data.html=text;
-      else if(kind==='js')data.js.push({code:text,module:data.module||/\.mjs$/i.test(name)});
-      else if(kind==='css')data.css.push(cssWithResolvedAssets(text,name));
-    };
-    put('html',item.html??item.htmlCode??item.htmlContent??item.markup??item.document??item.extra?.html,'index.html');
-    put('js',item.js??item.javascript??item.jsContent??item.script??item.sourceCode??item.gameCode??item.extra?.js??item.scripts??item.scriptUrl??item.jsUrl,String(item.scriptFile||item.jsFile||item.extra?.scriptFile||''));
-    put('css',item.css??item.cssContent??item.style??item.stylesheet??item.stylesheets??item.styles??item.styleUrl??item.cssUrl??item.extra?.css??item.extra?.stylesheets??item.extra?.style,'style.css');
-    const suppliedFiles=item.files||item.extra?.files;
-    if(suppliedFiles&&typeof suppliedFiles==='object'){
-      const entries=Array.isArray(suppliedFiles)?suppliedFiles.map((f,i)=>[String(f?.name||f?.path||i),f]):Object.entries(suppliedFiles);
-      for(const [name,file] of entries){
-        const key=String(name||file?.name||file?.path||'').toLowerCase();
-        if(/\.html?$/.test(key))put('html',file,name);
-        else if(/\.(?:m?js|cjs)$/.test(key))put('js',file,name);
-        else if(/\.css$/.test(key))put('css',file,name);
-      }
-    }
-    if(!data.html&&!data.js.length&&!data.css.length&&typeof item.code==='string'){
-      const source=item.code.trim();
-      if(looksLikeHtml(source))data.html=source;
-      else if(looksLikeCss(source))data.css.push(cssWithResolvedAssets(source,item.cssFile||item.styleFile||'style.css'));
-      else if(source)data.js.push({code:source,module:item.module===true});
-    }
-    return data;
-  }
-  function addRuntimeBase(html,base){
-    const existing=html.match(/<base\b([^>]*)>/i);
-    if(existing){
-      const href=existing[1].match(/\bhref\s*=\s*(["'])(.*?)\1/i);
-      if(!href)return html;
-      let absolute=href[2];
-      try{absolute=new URL(absolute,base||location.href).href;}catch{}
-      const replacement=existing[0].replace(href[0],'href="'+escapeHtml(absolute)+'"');
-      return html.replace(existing[0],replacement);
-    }
-    const safe=escapeHtml(base||'about:blank');
-    const tag='<base href="'+safe+'">';
-    if(/<head\b[^>]*>/i.test(html))return html.replace(/<head\b[^>]*>/i,match=>match+tag);
-    if(/<html\b[^>]*>/i.test(html))return html.replace(/<html\b[^>]*>/i,match=>match+'<head>'+tag+'</head>');
-    return '<!doctype html><html><head>'+tag+'</head><body>'+html+'</body></html>';
-  }
-  function looksLikeHtml(source){
-    const v=String(source||'').replace(/^\uFEFF/,'').replace(/^(?:\s|<!--[\s\S]*?-->)+/,'').trimStart();
-    return /^(?:<!doctype\s+html|<html\b|<head\b|<body\b|<\?xml\b)/i.test(v)||(/^<\w+[^>]*>[\s\S]*<\/\w+>\s*$/i.test(v)&&/<(?:canvas|script|div|main|section|style|meta|title|link)\b/i.test(v));
-  }
-  function looksLikeCss(source){
-    const v=String(source||'').replace(/^\uFEFF/,'').replace(/\/\*[\s\S]*?\*\//g,'').trim();
-    if(!v)return false;
-    if(/^@(?:charset|import|media|supports|font-face|(?:-[\w]+-)?keyframes|layer|container|page|property|namespace|tailwind|apply)\b/i.test(v))return true;
-    const selector=/^(?:(?:html|body|:root|:host|canvas|button|input|textarea|select|div|span|a|img|svg|iframe|main|section|header|footer|nav|form|label|p|h[1-6]|ul|li|ol|table|thead|tbody|tr|td|th|article|aside|details|summary|video|audio|source|progress|meter|small|strong|em|code|pre|blockquote|figure|figcaption)\b|[*.#:\[])/i.test(v);
-    const declaration=/\{[^{}]*\b(?:--[\w-]+|color|background(?:-[\w-]+)?|display|position|margin(?:-[\w-]+)?|padding(?:-[\w-]+)?|width|height|min-width|max-width|min-height|max-height|font(?:-[\w-]+)?|border(?:-[\w-]+)?|transform|opacity|z-index|grid(?:-[\w-]+)?|flex(?:-[\w-]+)?|animation(?:-[\w-]+)?|content|align-items|justify-content|overflow(?:-[\w-]+)?|box-shadow|filter|gap)\s*:/is.test(v);
-    return selector&&declaration;
-  }
-  function looksLikeJavaScript(source){
-    const v=String(source||'').trim();
-    if(!v||looksLikeHtml(v)||looksLikeCss(v))return false;
-    return /^(?:\/\*[\s\S]*?\*\/\s*)?(?:import\s|export\s|\(\s*function|\(\s*\(\s*\)|async\s+function|function\s|class\s|const\s|let\s|var\s|window\.|document\.|console\.|\(\s*\(\s*\)=>|\(\s*function\s*\()/m.test(v)||/\b(?:requestAnimationFrame|addEventListener|getElementById|getContext|createElement)\s*\(/.test(v);
-  }
-  function decodeHtmlSnippet(value){
-    const box=document.createElement('textarea');box.innerHTML=value;return box.value;
-  }
-  function extractCodeFromViewerPage(source){
-    const match=String(source||'').match(/<(?:pre|code)\b[^>]*>([\s\S]*?)<\/(?:pre|code)>/i);
-    if(!match)return '';
-    const decoded=decodeHtmlSnippet(match[1].replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,''));
-    return looksLikeJavaScript(decoded)?decoded:'';
-  }
-  function makeJsShell(code,base,moduleScripts=[],styleTexts=[]){
-    const ids=new Set(['app','root']);
-    const selectors=[...String(code||'').matchAll(/(?:getElementById\s*\(\s*|querySelector\s*\(\s*['"]#)([\w:.-]+)/g)];
-    selectors.forEach(match=>ids.add(match[1]));
-    const usesCanvas=/getContext\s*\(\s*['"](?:2d|webgl|webgl2|bitmaprenderer)['"]/.test(code)||/HTMLCanvasElement|\bcanvas\b/i.test(code);
-    if(usesCanvas)ids.add('canvas');
-    const nodeMarkup=[...ids].map(id=>{
-      const tag=usesCanvas&&/(?:canvas|screen|stage|renderer|game)/i.test(id)?'canvas':'div';
-      return '<'+tag+' id="'+escapeHtml(id)+'"></'+tag+'>';
-    }).join('');
-    const styles=[
-      'html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}',
-      'body{position:relative}',
-      'canvas{display:block;max-width:100%;max-height:100%}',
-      '#app,#root,#game{position:relative;min-height:100%;width:100%}'
-    ].concat(styleTexts).join('\n');
-    const scripts=moduleScripts.map(entry=>'<script type="'+(entry.module?'module':'text/javascript')+'">'+String(entry.code).replace(/<\/script/gi,'<\\/script')+'<\/script>').join('\n');
-    const markup='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">'+(base?'<base href="'+escapeHtml(base)+'">':'')+'<style>'+styles.replace(/<\/style/gi,'<\\/style')+'</style></head><body>'+nodeMarkup+scripts+'</body></html>';
-    return markup;
-  }
-  function buildRuntimeDocument(item,url,files,resource=null){
-    const base=baseForRuntime(item,resource?.url||url);
-    let html=files.html;
-    let js=files.js.slice(),css=files.css.slice(),externalScripts=files.externalScripts.slice(),externalStyles=files.externalStyles.slice();
-    if(resource){
-      const source=resource.text||'';
-      if(resource.kind==='html'){
-        if(resource.contentType.includes('text/html')&&!resource.forceSrcdoc)return {url:resource.url||url};
-        html=source;
-      }else if(resource.kind==='js')js.push({code:source,module:resource.module});
-      else if(resource.kind==='css')css.push(source);
-      else if(resource.kind==='json'){
-        try{
-          const parsed=JSON.parse(source);
-          const nested=runtimeFileMap({...item,...parsed,extra:{...(item.extra||{}),...(parsed.extra||{})}});
-          html=html||nested.html;js=js.concat(nested.js);css=css.concat(nested.css);externalScripts=externalScripts.concat(nested.externalScripts);externalStyles=externalStyles.concat(nested.externalStyles);
-        }catch{}
-      }
-    }
-    if(!html&&!js.length&&!css.length&&!externalScripts.length&&!externalStyles.length)return {url:files.htmlUrl||url};
-    if(!html&&js.length){
-      html=makeJsShell(js[0]?.code||'',base,js,css);
-      js=[];css=[];
-    }else if(!html){
-      html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="app"></div><div id="root"></div><div id="game"></div></body></html>';
-    }
-    html=addRuntimeBase(html,base);
-    const styles=css.length?'<style>'+css.join('\n').replace(/<\/style/gi,'<\\/style')+'</style>':'';
-    const scriptTags=js.map(entry=>'<script'+(entry.module?' type="module"':'')+'>'+String(entry.code).replace(/<\/script/gi,'<\\/script')+'<\/script>').join('\n');
-    const linkTags=externalStyles.map(href=>'<link rel="stylesheet" href="'+escapeHtml(href)+'">').join('\n');
-    const externalTags=externalScripts.map(entry=>'<script '+(entry.module?'type="module" ':'defer ')+'src="'+escapeHtml(entry.url)+'"><\/script>').join('\n');
-    const injection=styles+linkTags;
-    if(injection){if(/<\/head>/i.test(html))html=html.replace(/<\/head>/i,injection+'</head>');else html=html.replace(/<body\b[^>]*>/i,tag=>tag+injection);}
-    const allScripts=scriptTags+externalTags;
-    if(allScripts){if(/<\/body>/i.test(html))html=html.replace(/<\/body>/i,allScripts+'</body>');else html+=allScripts;}
-    return {srcdoc:html};
-  }
-  async function fetchRuntimeResource(url,timeout=8500){
-    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
-    try{
-      const response=await fetch(url,{method:'GET',mode:'cors',credentials:'omit',cache:'no-store',redirect:'follow',signal:controller.signal});
-      if(!response.ok)throw new Error('HTTP '+response.status);
-      const contentType=String(response.headers.get('content-type')||'').toLowerCase();
-      const text=await response.text();
-      const finalUrl=response.url||url;
-      const path=(()=>{try{return new URL(finalUrl).pathname.toLowerCase();}catch{return ''}})();
-      let kind='unknown',forceSrcdoc=false;
-      const extracted=extractCodeFromViewerPage(text);
-      if(extracted){kind='js';return {kind,text:extracted,url:finalUrl,contentType,module:/\.mjs$/.test(path),forceSrcdoc:true};}
-      if(looksLikeHtml(text))kind='html';
-      else if(/text\/css/.test(contentType)||/\.css$/.test(path)||looksLikeCss(text))kind='css';
-      else if(/json/.test(contentType)||/\.json$/.test(path))kind='json';
-      else if(/(?:javascript|ecmascript)/.test(contentType)||/\.(?:m?js|cjs)$/.test(path)||looksLikeJavaScript(text)||(/(?:text\/plain|application\/octet-stream)/.test(contentType)&&text.trim().length>0))kind='js';
-      if(kind==='html'&&!contentType.includes('text/html'))forceSrcdoc=true;
-      return {kind,text,url:finalUrl,contentType,module:/\.mjs$/.test(path)||/^\s*(?:import\s|export\s)/m.test(text),forceSrcdoc};
-    }finally{clearTimeout(timer);}
-  }
   async function resolveRuntimeUrl(item){
     if(item.source==='luminsdk'){
       const L=await ensureLuminReady();
@@ -1495,42 +1272,14 @@ html::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(3,10,6
     }
     return item.url;
   }
-  async function hydrateGame(win,it){
-    if(!win||win.closed)return;
-    const frame=win.document.getElementById('gameFrame');
-    const runtime=win.__karphRuntime||(win.__karphRuntime={generation:0,loaded:false});
-    if(!frame)return;
-    const generation=++runtime.generation;runtime.loaded=false;
-    try{
-      const url=await resolveRuntimeUrl(it);
-      if(win.closed||generation!==runtime.generation)return;
-      if(!/^https?:\/\//i.test(String(url||'')))throw new Error('Invalid game URL');
-      if((settings.useEngine||settings.proxyGames)&&/^https?:$/.test(location.protocol)&&enginePath(url)){frame.removeAttribute('srcdoc');frame.src=location.origin+enginePath(url);return;}
-      if(it.frameFallback===true){frame.src=url;return;}
-      const files=runtimeFileMap(it);
-      let resource=null;
-      const explicitRuntime=!!(files.html||files.js.length||files.css.length||files.externalScripts.length||files.externalStyles.length);
-      if(!explicitRuntime){
-        try{resource=await fetchRuntimeResource(url);}catch(error){
-          const path=(()=>{try{return new URL(url).pathname.toLowerCase();}catch{return ''}})();
-          if(/\.(?:m?js|cjs)$/.test(path)){
-            files.externalScripts.push({url,module:/\.mjs$/.test(path)});
-          }else if(/\.css$/.test(path))files.externalStyles.push(url);
-          else resource=null;
-        }
-      }
-      if(win.closed||generation!==runtime.generation)return;
-      const runnable=buildRuntimeDocument(it,url,files,resource);
-      if(win.closed||generation!==runtime.generation)return;
-      if(runnable.srcdoc!==undefined){frame.removeAttribute('src');frame.srcdoc=runnable.srcdoc;}
-      else{frame.removeAttribute('srcdoc');frame.src=runnable.url||url;}
-    }catch(error){
-      console.error('Karph game runtime could not start '+it.name,error);
-    }
-  }
+  // Every game goes through the engine (hub/loader.js); there is no direct-load path.
   function launchGameDirect(it){
-    const win=openBlankGameWindow(it.name);if(!win)return;
-    hydrateGame(win,it);
+    KrapsLoader.open(it.name,async()=>{
+      if(!/^https?:$/.test(location.protocol))throw new Error('Open the Pond from its web address to play.');
+      const url=new URL(await resolveRuntimeUrl(it),location.href);
+      if(!/^https?:$/.test(url.protocol))throw new Error('This game has an invalid address.');
+      return url.origin===location.origin?url.href:enginePath(url.href);
+    });
   }
   function openGame(it){const options=sourceChoicesFor(duplicateOptionsFor(it),it);if(options.length>1){
       const rows=options.map(candidate=>`<button class="source-choice" type="button" data-choice="${escapeHtml(candidate.id)}"><span><strong>${escapeHtml(sourceLabel(candidate.source))}</strong><small>${escapeHtml(candidate.url||'Source URL unavailable')}</small></span><span class="choice-arrow">↗</span></button>`).join('');
@@ -1784,7 +1533,7 @@ html::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(3,10,6
   }
   // The big CDN/HTML catalog (hub/games-extra.json, built by tools/build_extra_games.py from all_games.csv).
   // A static file on this site: loaded after the first render, merged by address, and every game in it
-  // launches through the proxy (see hydrateGame).
+  // launches through the proxy (see launchGameDirect).
   let extraGamesLoading=false;
   async function loadExtraGames(status){
     if(extraGamesLoading)return;extraGamesLoading=true;
@@ -1874,5 +1623,6 @@ html::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(3,10,6
 </script>
 <script src="/hub/frog-polish.js" defer></script>
 <script src="/hub/pond-max.js" defer></script>
+<script src="/hub/chat.js" defer></script>
 </body>
 </html>

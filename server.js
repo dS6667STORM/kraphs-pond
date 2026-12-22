@@ -20,6 +20,7 @@ const { pipeline, Transform, Readable } = require('stream');
 const { toProxyPath, fromProxyPath, rewriteCss, rewriteRefresh, escapeAttr, HtmlRewriter } = require('./proxy/rewrite');
 const { fixMime } = require('./proxy/mime');
 const { httpAgent, httpsAgent, safeLookup, isBlockedHost, dohStatus, dnsPrefs, keepDohWarm } = require('./proxy/net');
+const split = require('./proxy/split');
 const safety = require('./proxy/safety');
 const adblock = require('./proxy/adblock');
 const extensions = require('./proxy/extensions');
@@ -102,7 +103,8 @@ function isCrossSite(req) {
   const site = req.headers['sec-fetch-site'];
   // Browsers without Fetch Metadata: go by Origin (sent with posts and with scripted
   // requests). "null" comes from sandboxed frames and privacy-sensitive redirects.
-  return (req.haloCross = site ? site === 'cross-site' : (req.headers.origin !== 'null' && !fromOurSite(req, req.headers.origin)));
+  // With per-site origins, "same-site" means another site's origin: treat it as another website.
+  return (req.haloCross = site ? site === 'cross-site' || (split.sites && site === 'same-site') : (req.headers.origin !== 'null' && !fromOurSite(req, req.headers.origin)));
 }
 // The page load the user asked for in a tab is fine; everything else from another site goes without cookies.
 function isTopLevelLoad(req) {
@@ -269,9 +271,9 @@ function isSecureRequest(req) {
 
 function errorPage(res, status, title, detail) {
   if (res.headersSent) return res.destroy();
-  const body = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
+  const body = `<!doctype html><html><head><meta name="pond-error" content="1"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#1c1c1c;color:#f2f2f2;font:15px/1.5 system-ui,sans-serif;text-align:center;padding:16px;box-sizing:border-box}h1{font-size:22px;font-weight:600;margin:18px 0 6px}p{color:#a3a3a3;margin:0 auto;max-width:440px}</style></head>
-<body><div><img src="/__halo/ui/icon.svg" width="72" height="72" alt=""><h1>${esc(title)}</h1><p>${esc(detail)}</p></div>
+<body><div><img src="/__halo/ui/icon.svg" width="72" height="72" alt=""><h1>${esc(title)}</h1><p>${esc(detail)}</p></div>${split.on ? `<script>if(parent!==window)parent.postMessage({type:'pond:error',title:document.title},${JSON.stringify(split.pondOrigin)})</script>` : ''}
 </body></html>`;
   res.writeHead(status, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
   res.end(body);
@@ -315,8 +317,26 @@ function parseCookies(header) {
 // The cookie header holds every proxied site's cookies, so it can be large; and a
 // single request reads it many times. Parse it once per request.
 function cookiesOf(req) {
-  return req.haloCookies || (req.haloCookies = parseCookies(req.headers.cookie));
+  return req.haloCookies || (req.haloCookies = ownSettings(req, parseCookies(req.headers.cookie)));
 }
+// With per-site hosts, another host could plant a setting cookie with Domain=. So settings
+// count only under __Host- names, which browsers never accept with a Domain, and only on the
+// engine's main host. (__halo_last and the sign-in cookie keep their own handling.)
+const PLAIN_OK = new Set(['__halo_last', '__halo_access']);
+function ownSettings(req, all) {
+  if (!split.sites) return all;
+  const main = !split.isSiteHost(String(req.headers.host || '').toLowerCase());
+  const out = {};
+  for (const [name, value] of Object.entries(all)) {
+    if (!name.startsWith('__halo_') && !name.startsWith('__Host-__halo_')) out[name] = value;
+    else if (PLAIN_OK.has(name)) out[name] = value;
+    else if (main && name.startsWith('__Host-')) out[name.slice(7)] = value;
+  }
+  return out;
+}
+// The name a setting has in the browser, and a deletion the browser will accept.
+const wireName = (name) => (split.sites && name.startsWith('__halo_') && !PLAIN_OK.has(name) ? `__Host-${name}` : name);
+const expire = (name) => `${wireName(name)}=; Path=/; Max-Age=0${wireName(name).startsWith('__Host-') ? '; Secure; SameSite=None; Partitioned' : ''}`;
 
 // ---------- cookies ----------
 // Every site cookie is stored on our origin as  halo~<domain>~<name>=<value>
@@ -338,12 +358,17 @@ function cookieKeyMatches(key, host) {
 const PROFILE_ID = /^[a-z0-9]{1,16}$/;
 function jarPrefix(req) {
   const p = cookiesOf(req).__halo_profile;
-  return p && p !== 'default' && PROFILE_ID.test(p) ? `halo.${p}~` : 'halo~';
+  // On a per-site host the name starts with __Host-: the browser then refuses Domain=, so
+  // another site's host can't plant a cookie this one would accept.
+  const own = split.isSiteHost(String(req.headers.host || '').toLowerCase()) ? '__Host-' : '';
+  return own + (p && p !== 'default' && PROFILE_ID.test(p) ? `halo.${p}~` : 'halo~');
 }
 
 function rewriteSetCookie(str, target, secure, prefix = 'halo~') {
   const parts = str.split(';');
   const host = target.hostname;
+  const locked = prefix.startsWith('__Host-'); // browsers require Secure and Path=/ on these
+  if (locked) secure = true;
   let key = host;
   const attrs = ['Path=/'];
   for (let i = 1; i < parts.length; i++) {
@@ -363,6 +388,12 @@ function rewriteSetCookie(str, target, secure, prefix = 'halo~') {
     if (!secure && (k === 'secure' || k === 'partitioned')) continue;
     if (!secure && k === 'samesite') { attrs.push('SameSite=Lax'); continue; }
     attrs.push(p);
+  }
+  // Site hosts run inside the Pond, another site, where browsers keep only these cookies.
+  // Cross-origin requests are already stripped of cookies by isCrossSite.
+  if (locked) {
+    for (let i = attrs.length - 1; i > 0; i--) if (/^(samesite|secure|partitioned)\b/i.test(attrs[i])) attrs.splice(i, 1);
+    attrs.push('Secure', 'SameSite=None', 'Partitioned');
   }
   return [`${prefix}${key}~${parts[0].trim()}`, ...attrs].join('; ');
 }
@@ -427,7 +458,7 @@ function siteCookieRule(req, host, pageHost) {
 const COOKIE_SOFT_LIMIT = 150;
 const COOKIE_TARGET = 120;
 const TRACKER_COOKIE = /^(?:_ga(?:_\w+)?|_gid|_gat\w*|_gcl_\w+|__utm[a-z]|_fbp|_fbc|_hj\w+|_clck|_clsk|_uet\w+|_scid\w*|_tt_\w*|_ttp|_pin_unauth|_rdt_uuid|ajs_\w+|amplitude_id\w*|AMP_\w+|mp_\w+_mixpanel|_ym_\w+|__qca|_cs_\w+|_vwo\w*|_parsely\w*|__gads|__gpi|__eoi|_lr_\w+|_dc_gtm_\w+|_sp_(?:id|ses)\.\w+|_mkto_trk|hubspotutk|__hs\w+|_pk_\w+|cto_\w+|_au_\w+|_derived_epik|IDE|MUID|_shopify_[sy])$/;
-const JAR_COOKIE = /^halo(?:\.[a-z0-9]{1,16})?~[^~]*~(.+)$/;
+const JAR_COOKIE = /^(?:__Host-)?halo(?:\.[a-z0-9]{1,16})?~[^~]*~(.+)$/;
 function cookieBudget(req, setting) {
   const names = Object.keys(cookiesOf(req));
   const total = names.length + setting.length;
@@ -440,7 +471,7 @@ function cookieBudget(req, setting) {
     if (drop <= 0) break;
     const m = JAR_COOKIE.exec(name);
     if (!m || busy.has(name) || !TRACKER_COOKIE.test(m[1])) continue;
-    out.push(`${name}=; Path=/; Max-Age=0`);
+    out.push(expire(name));
     drop--;
   }
   return out;
@@ -878,6 +909,7 @@ function httpsUnavailable(res, target) {
   });
 }
 
+const RAW_HOSTS = new Set(['raw.githubusercontent.com', 'gist.githubusercontent.com', 'cdn.jsdelivr.net']);
 function proxyRequest(req, res) {
   const target = fromProxyPath(req.url);
   if (!target) return errorPage(res, 400, 'Bad address', "That doesn't look like a valid web address.");
@@ -891,11 +923,21 @@ function proxyRequest(req, res) {
   const dest = req.headers['sec-fetch-dest'];
   const isNav = isNavDest(dest);
 
+  const moveTo = split.siteRedirect(req, target, /[?&]__halo_site=1(&|$)/.test(target.search));
+  if (moveTo) { req.resume(); return redirect(res, moveTo); }
+  target.search = target.search.replace(/([?&])__halo_site=1(&|$)/, (m, a, b) => (b ? a : ''));
+
   // "Download anyway" on a download warning: a one-time marker, not sent to the site.
   const dl = /([?&])__halo_dl=1(&|$)/.exec(target.search);
   if (dl) {
     target.search = target.search.slice(0, dl.index) + (dl[2] ? dl[1] : '') + target.search.slice(dl.index + dl[0].length);
     req.haloDownloadOk = true;
+  }
+  // The game loader found a page's HTML shown as text: serve it as a page (raw file hosts only).
+  const asHtml = /([?&])__halo_html=1(&|$)/.exec(target.search);
+  if (asHtml) {
+    target.search = target.search.slice(0, asHtml.index) + (asHtml[2] ? asHtml[1] : '') + target.search.slice(asHtml.index + asHtml[0].length);
+    req.haloAsHtml = isNavDest(req.headers['sec-fetch-dest']) && RAW_HOSTS.has(host);
   }
   // Back/Forward in the tab UI: a one-time marker, not sent to the site (see histReplay).
   const hm = HIST_RE.exec(target.search);
@@ -981,7 +1023,7 @@ function proxyRequest(req, res) {
 
   // Shared cache for static files.
   const cacheKey = target.origin + target.pathname + target.search;
-  const hit = !noStore && cache.lookup(cacheKey, req);
+  const hit = !noStore && !req.haloAsHtml && cache.lookup(cacheKey, req);
   if (hit) {
     // Expired a little while ago? Still serve it now, and fetch a fresh copy for next time.
     if (hit.stale && cache.claimRefresh(hit.entry)) refreshInBackground(req, target, cacheKey);
@@ -1664,7 +1706,8 @@ function handleResponse(req, res, up, target, cacheKey, noStore) {
   }
 
   const rawType = (up.headers['content-type'] || '').toLowerCase();
-  const type = fixMime(target.pathname, rawType).toLowerCase();
+  const type = req.haloAsHtml && /^(text\/plain|application\/octet-stream)/.test(rawType)
+    ? 'text/html; charset=utf-8' : fixMime(target.pathname, rawType).toLowerCase();
   if (type !== rawType) h['content-type'] = type; // a CDN that calls a game's .html or .js "text/plain"
   const isHtml = /text\/html|application\/xhtml\+xml/.test(type);
   const isCss = type.includes('text/css');
@@ -1918,7 +1961,8 @@ const STAMP_RE = /(["'])\/__halo\/ui\/([\w.-]+\.(?:css|js|svg))\1/g;
 function serveIndex(req, res) {
   loadUi(path.join(PUBLIC, 'index.html'), (err, entry) => {
     if (err) return errorPage(res, 500, 'Something went wrong', "The browser's start page is missing.");
-    const html = entry.html || (entry.html = entry.doc.data.toString('utf8'));
+    const html = entry.html || (entry.html = split.on
+      ? split.meta(split.meta(entry.doc.data.toString('utf8'), 'pond-origin', split.pondOrigin), 'site-isolation', split.sites ? '1' : '') : entry.doc.data.toString('utf8'));
     const names = entry.names || (entry.names = [...new Set([...html.matchAll(STAMP_RE)].map((m) => m[2]))]);
     // Looking at ~20 files on every start-page load blocks the server for a moment; a
     // second-old answer is as good (edits still show up on the next reload).
@@ -2061,6 +2105,8 @@ function gate(req, res, url) {
 //   /                  the hub; with ACCESS_PASSWORD, the browser instead once signed in
 //   /halo              the browser (and the proxy under /p/): asks for the password first when one is set
 const HUB_DIR = path.join(__dirname, 'hub');
+const loaderManifest = require('./proxy/loader-manifest');
+loaderManifest.sources(process.env.LOADER_SOURCES); // a bad list stops the server at start
 const HUB_ON = process.env.PUBLIC_HUB !== '0' && fs.existsSync(path.join(HUB_DIR, 'index.html'));
 const HUB_MIME = { ...MIME, '.mp4': 'video/mp4', '.webm': 'video/webm', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.txt': 'text/plain; charset=utf-8' };
 let hubIndex = null; // { mtime, raw, gz }
@@ -2070,9 +2116,12 @@ function sendHubIndex(req, res) {
   const file = path.join(HUB_DIR, 'index.html');
   fs.stat(file, (err, st) => {
     if (err) return errorPage(res, 404, 'Not found', "This page doesn't exist.");
-    if (!hubIndex || hubIndex.mtime !== st.mtimeMs) {
-      const raw = fs.readFileSync(file);
-      hubIndex = { mtime: st.mtimeMs, raw, gz: zlib.gzipSync(raw, { level: 9 }) };
+    const loaderFile = path.join(HUB_DIR, 'loader.js');
+    const mtime = `${st.mtimeMs}:${fs.statSync(loaderFile).mtimeMs}`;
+    if (!hubIndex || hubIndex.mtime !== mtime) {
+      let raw = Buffer.from(loaderManifest.stamp(fs.readFileSync(file, 'utf8'), fs.readFileSync(loaderFile), process.env.LOADER_SOURCES));
+      if (split.on) raw = Buffer.from(split.meta(split.meta(raw.toString('utf8'), 'engine-origin', split.engineOrigin), 'site-isolation', split.sites ? '1' : ''));
+      hubIndex = { mtime, raw, gz: zlib.gzipSync(raw, { level: 9 }) };
     }
     const gz = /\bgzip\b/.test(req.headers['accept-encoding'] || '');
     const body = gz ? hubIndex.gz : hubIndex.raw;
@@ -2098,22 +2147,32 @@ function sendHubFile(req, res, rel) {
     // Files in hub/media/ have a hash in their name, so they never change.
     const cache = name.startsWith('media/') ? 'public, max-age=31536000, immutable' : 'public, max-age=3600';
     const headers = { 'content-type': type, 'cache-control': cache, 'accept-ranges': 'bytes', 'x-content-type-options': 'nosniff' };
-    // The big game catalog (hub/games-extra.json, ~11 MB) goes out gzipped, compressed once and kept.
-    if (path.extname(file).toLowerCase() === '.json' && !req.headers.range && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
-      let hit = hubGz.get(file);
-      if (!hit || hit.mtime !== st.mtimeMs) {
-        fs.readFile(file, (e2, raw) => {
-          if (e2) return errorPage(res, 404, 'Not found', "This page doesn't exist.");
-          hit = { mtime: st.mtimeMs, gz: zlib.gzipSync(raw, { level: 9 }) };
-          hubGz.set(file, hit);
-          sendGz(hit);
-        });
-      } else sendGz(hit);
+    // Text files go out compressed: each is compressed once, kept, and re-done when it changes.
+    const accepts = req.headers['accept-encoding'] || '';
+    const coding = /\bbr\b/.test(accepts) ? 'br' : /\bgzip\b/.test(accepts) ? 'gzip' : '';
+    if (coding && !req.headers.range && /\.(js|css|html|json|svg|txt)$/i.test(file)) {
+      const etag = `"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}-${coding}"`;
+      const out = { ...headers, etag, vary: 'Accept-Encoding' };
+      if (req.headers['if-none-match'] === etag) { res.writeHead(304, out); return res.end(); }
+      const key = `${coding}:${file}`;
+      const sendPacked = (body) => {
+        res.writeHead(200, { ...out, 'content-encoding': coding, 'content-length': body.length });
+        res.end(req.method === 'HEAD' ? undefined : body);
+      };
+      const hit = hubGz.get(key);
+      if (hit && hit.etag === etag) return sendPacked(hit.body);
+      fs.readFile(file, (e2, raw) => {
+        if (e2) return errorPage(res, 404, 'Not found', "This page doesn't exist.");
+        const done = (e3, body) => {
+          if (e3) return res.destroy();
+          hubGz.set(key, { etag, body });
+          sendPacked(body);
+        };
+        // Highest levels are too slow for the multi-megabyte game list.
+        if (coding === 'br') zlib.brotliCompress(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: raw.length > 1e6 ? 5 : 11 } }, done);
+        else zlib.gzip(raw, { level: raw.length > 1e6 ? 6 : 9 }, done);
+      });
       return;
-      function sendGz(h2) {
-        res.writeHead(200, { ...headers, 'content-encoding': 'gzip', vary: 'Accept-Encoding', 'content-length': h2.gz.length });
-        res.end(req.method === 'HEAD' ? undefined : h2.gz);
-      }
     }
     let start = 0, end = st.size - 1, status = 200;
     const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
@@ -2151,6 +2210,14 @@ function hubRoute(req, res, url) {
   return false;
 }
 
+let chat = null, accounts = null;
+if (HUB_ON && process.env.CHAT !== '0') {
+  const keyOf = (req) => limitKey(clientIp(req));
+  const isBad = require('./proxy/wordfilter').createFilter(process.env.CHAT_BLOCK_WORDS);
+  accounts = require('./proxy/accounts').createAccounts({ file: process.env.USERS_FILE || path.join(__dirname, 'data', 'users.json'), keyOf, isBad });
+  chat = require('./proxy/chat').createChat({ adminKey: process.env.CHAT_ADMIN_KEY, keyOf, userOf: accounts.userOf, isBad });
+}
+
 function handle(req, res) {
   const t0 = Date.now();
   const url = req.url || '/';
@@ -2158,6 +2225,18 @@ function handle(req, res) {
   if ((req.method === 'GET' || req.method === 'HEAD') && (url === '/healthz' || url === '/readyz' || url === '/metrics')) {
     if (ops(req, res, url)) return;
   }
+  if (!req.headers.host && req.headers[':authority']) req.headers.host = req.headers[':authority'];
+  if (split.isPondRequest(req)) {
+    const rule = split.pondRule(req);
+    if (rule === 'hub') return sendHubIndex(req, res);
+    if (rule === 'redirect' && req.url.startsWith('/')) return redirect(res, split.engineOrigin + req.url);
+    if (rule !== 'next') return errorPage(res, 404, 'Not found', "This page doesn't exist.");
+  }
+  if (split.isSiteHost(String(req.headers.host || '').toLowerCase()) && /^\/(halo|games)?(\?|$)/.test(url)) {
+    return redirect(res, split.engineOrigin + url);
+  }
+  if (chat && url.split('?')[0] === '/hub/chat') return chat(req, res);
+  if (accounts && url.split('?')[0] === '/hub/account') return accounts.handle(req, res);
   if (hubRoute(req, res, url)) return;
   if (gate(req, res, url)) return;
   metrics.begin();
@@ -2290,7 +2369,7 @@ function route(req, res) {
       const life = kind === 'http' ? '; Max-Age=31536000' : '';
       res.writeHead(302, {
         location: to, 'cache-control': 'no-store',
-        'set-cookie': `${name}=${encodeURIComponent(list.join(','))}; Path=/; SameSite=Lax${life}`,
+        'set-cookie': `${wireName(name)}=${encodeURIComponent(list.join(','))}; Path=/; ${split.sites ? 'Secure; SameSite=None; Partitioned' : 'SameSite=Lax'}${life}`,
       });
       return res.end();
     }
@@ -2321,7 +2400,7 @@ function route(req, res) {
       };
       const expired = prefix ? Object.keys(cookiesOf(req))
         .filter((name) => name.startsWith(prefix) && forSite(name))
-        .map((name) => `${name}=; Path=/; Max-Age=0`) : [];
+        .map((name) => expire(name)) : [];
       res.writeHead(204, { 'cache-control': 'no-store', ...(expired.length ? { 'set-cookie': expired } : {}) });
       return res.end();
     }
@@ -2354,7 +2433,7 @@ function route(req, res) {
       const expired = new URLSearchParams(url.slice(url.indexOf('?') + 1)).getAll('key')
         .filter((k) => k.startsWith(prefix) && k.indexOf('~', prefix.length) !== -1 && k in have && !/[;,\s]/.test(k))
         .slice(0, 200)
-        .map((k) => `${k}=; Path=/; Max-Age=0`);
+        .map((k) => expire(k));
       res.writeHead(204, { 'cache-control': 'no-store', ...(expired.length ? { 'set-cookie': expired } : {}) });
       return res.end();
     }
@@ -2370,7 +2449,7 @@ function route(req, res) {
       const expired = Object.keys(cookiesOf(req))
         .filter((name) => name.startsWith(mine) || !/^halo[.~]/.test(name))
         .filter((name) => name !== '__halo_profile')
-        .map((name) => `${name}=; Path=/; Max-Age=0`);
+        .map((name) => expire(name));
       res.writeHead(204, { 'clear-site-data': '"cache"', 'cache-control': 'no-store', ...(expired.length ? { 'set-cookie': expired } : {}) });
       return res.end();
     }
@@ -2420,6 +2499,7 @@ const server = TLS_CERT && TLS_KEY
   }, handle)
   : http.createServer({ noDelay: true, keepAliveTimeout: 65000, maxHeaderSize: MAX_HEADER_SIZE, requestTimeout: REQUEST_TIMEOUT }, handle);
 server.on('upgrade', (req, socket, head) => {
+  if (split.isPondRequest(req)) return socket.destroy();
   socket.on('error', noop); // a browser that drops the connection mid-handshake
   try {
     // WebSockets have no CORS: browsers send the opening page's Origin, so check it (see isCrossSite).

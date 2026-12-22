@@ -186,7 +186,7 @@ const PAGE_CSS = 'html{color-scheme:dark}*{box-sizing:border-box}body{margin:0;m
   '@keyframes in{from{opacity:0;transform:translateY(14px) scale(.96)}}@keyframes hop{50%{transform:translateY(-7px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}';
 
 function errorPage(status, title, text, extra) {
-  const html = `<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content="noindex"><title>${title}</title><style>${PAGE_CSS}</style>` +
+  const html = `<!doctype html><meta name="pond-error" content="1"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content="noindex"><title>${title}</title><style>${PAGE_CSS}</style>` +
     `<body><main><div class=f>\u{1F438}</div><br><span class=c>${status}</span><h1>${title}</h1><p>${text}</p>` +
     `<div class=b>${extra || ''}<a href="/"${extra ? '' : ' class=p'}>Back to the Pond</a></div></main>`;
   return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' } });

@@ -120,9 +120,25 @@ function ipv6Groups(ip) {
 // reach your internal network through it.
 const ALLOW_PRIVATE = process.env.ALLOW_PRIVATE_HOSTS === '1';
 
+// Cloud metadata and link-local addresses hand out server credentials, so no setting opens them.
+function isMetadata(host) {
+  const h = String(host).toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/, '');
+  if (h === 'metadata' || h === 'metadata.google.internal') return true;
+  const v4 = (ip) => ip.startsWith('169.254.') || ip === '100.100.100.200' || ip === '168.63.129.16';
+  if (net.isIPv4(h)) return v4(h);
+  const g = net.isIPv6(h) && ipv6Groups(h);
+  if (!g) return false;
+  if ((g[0] & 0xffc0) === 0xfe80) return true; // link-local
+  if (g[0] === 0xfd00 && g[1] === 0xec2) return true; // AWS over IPv6
+  const mapped = g.slice(0, 5).every((x) => !x) && (g[5] === 0xffff || g[5] === 0);
+  const nat64 = g[0] === 0x64 && g[1] === 0xff9b;
+  return (mapped || nat64) && v4(`${g[6] >> 8}.${g[6] & 255}.${g[7] >> 8}.${g[7] & 255}`);
+}
+
 function isBlockedHost(host) {
+  if (isMetadata(host)) return true;
   if (ALLOW_PRIVATE) return false;
-  const h = host.toLowerCase();
+  const h = host.toLowerCase().replace(/\.$/, '');
   if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local') || h.endsWith('.internal')) return true;
   return net.isIP(h) !== 0 && isPrivate(h);
 }
@@ -359,7 +375,7 @@ function lookupFresh(hostname, done) {
   resolveHost(hostname, (err, addrs) => {
     dnsPending.delete(key);
     if (!err && !addrs.length) err = Object.assign(new Error('No addresses'), { code: 'ENOTFOUND' });
-    if (!err && !ALLOW_PRIVATE && addrs.some((a) => isPrivate(a.address))) {
+    if (!err && addrs.some((a) => isMetadata(a.address) || (!ALLOW_PRIVATE && isPrivate(a.address)))) {
       err = Object.assign(new Error('Blocked private address'), { code: 'EPD_BLOCKED' });
     }
     if (err) {

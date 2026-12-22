@@ -711,6 +711,20 @@
   };
   // Gecko: pop-up blocking, and links open next to the tab they came from (like Firefox).
   window.__haloOpenTab = (real) => { newTab(real); };
+  // Two-hostname mode: the Pond is another origin and may only ask to open a web address.
+  const pond = document.querySelector('meta[name="pond-origin"]')?.content;
+  if (pond && window.parent !== window) {
+    addEventListener('message', (e) => {
+      if (e.origin !== pond || e.source !== window.parent) return;
+      const d = e.data;
+      if (d && d.type === 'pond:ping') return window.parent.postMessage({ type: 'pond:pong' }, pond);
+      if (!d || d.type !== 'pond:open' || typeof d.url !== 'string' || d.url.length > 8192) return;
+      let u;
+      try { u = new URL(d.url); } catch { return; }
+      if (u.protocol === 'http:' || u.protocol === 'https:') newTab(u.href);
+    });
+    window.parent.postMessage({ type: 'pond:ready' }, pond);
+  }
   // The server forgot our encryption key (it restarted, or the key sat unused for a
   // day): make a new one and load the page again. Only once, so it can't loop.
   window.__haloE2eExpired = (win) => {
@@ -763,12 +777,18 @@
   // all-time total in localStorage.
   const fmt = (n) => n.toLocaleString();
 
+  // Per-site hosts: settings live under __Host- names, which no other host can plant.
+  const LOCKED = !!document.querySelector('meta[name="site-isolation"][content="1"]');
+  const wire = (name) => (LOCKED ? '__Host-' + name : name);
+  // Inside the Pond (another site) the browser keeps only Secure, SameSite=None, partitioned cookies.
+  const scope = LOCKED ? '; secure; samesite=none; partitioned' : '; samesite=lax';
+  const secure = LOCKED ? scope : '';
   function cookie(name) {
-    const m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+    const m = document.cookie.match(new RegExp('(?:^|; )' + wire(name) + '=([^;]*)'));
     return m ? decodeURIComponent(m[1]) : '';
   }
   function setCookie(name, value) {
-    document.cookie = name + '=' + encodeURIComponent(value) + '; path=/; max-age=31536000; samesite=lax';
+    document.cookie = wire(name) + '=' + encodeURIComponent(value) + '; path=/; max-age=31536000' + scope;
   }
   function ensureSid() {
     if (!cookie('__halo_sid')) {
@@ -778,7 +798,7 @@
   }
   ensureSid();
   // Left over from the old built-in blocker, which uBlock Origin replaced.
-  if (cookie('__halo_guard')) document.cookie = '__halo_guard=; path=/; max-age=0';
+  if (cookie('__halo_guard')) document.cookie = wire('__halo_guard') + '=; path=/; max-age=0' + secure;
   // Sites uBlock Origin's power button turned blocking off for (read by the server).
   const allowList = () => cookie('__halo_allow').split(',').filter(Boolean);
 
@@ -2851,7 +2871,7 @@
     setCookie('__halo_noscript', '0');
     setCookie('__halo_fp', '0');
     // Fingerprinting protection's seed: new every session (a cookie without an expiry).
-    if (!cookie('__halo_fps')) document.cookie = '__halo_fps=' + Math.random().toString(36).slice(2, 12) + '; path=/; samesite=lax';
+    if (!cookie('__halo_fps')) document.cookie = wire('__halo_fps') + '=' + Math.random().toString(36).slice(2, 12) + '; path=/' + scope;
     setCookie('__halo_social', '');
     setCookie('__halo_adonly', '0');
     setCookie('__halo_lists', '');
@@ -3995,7 +4015,11 @@
     const out = {};
     document.cookie.split(/;\s*/).forEach((c) => {
       const i = c.indexOf('=');
-      if (i > 0) out[c.slice(0, i)] = c.slice(i + 1);
+      if (i <= 0) return;
+      const name = c.slice(0, i);
+      // Same rule as cookie(): on per-site hosts only the __Host- copy of a setting counts.
+      if (LOCKED && name.startsWith('__Host-__halo_')) out[name.slice(7)] = c.slice(i + 1);
+      else if (!LOCKED || !name.startsWith('__halo_')) out[name] = c.slice(i + 1);
     });
     return out;
   }
@@ -4924,7 +4948,7 @@
         localStorage.removeItem(k);
       } else moveKey(k, key);
     });
-    PROFILE_COOKIES.concat(['__halo_safe_skip']).forEach((name) => { document.cookie = name + '=; path=/; max-age=0'; });
+    PROFILE_COOKIES.concat(['__halo_safe_skip']).forEach((name) => { document.cookie = wire(name) + '=; path=/; max-age=0' + secure; });
     Object.keys(cookies).forEach((name) => { if (PROFILE_COOKIES.includes(name)) setCookie(name, cookies[name]); });
   }
 
