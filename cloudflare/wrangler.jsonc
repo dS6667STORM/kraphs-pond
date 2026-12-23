@@ -11,7 +11,7 @@
     "binding": "ASSETS",
     // Pages and files are served by Cloudflare itself (free, unlimited, no Worker run).
     // Only these paths wake the Worker.
-    "run_worker_first": ["/p/*", "/__halo/unlock", "/__halo/blocked", "/__halo/adblock", "/__halo/preconnect*", "/__halo/preload*", "/__halo/warm*"]
+    "run_worker_first": ["/p/*", "/api/music/*", "/__halo/unlock", "/__halo/blocked", "/__halo/adblock", "/__halo/preconnect*", "/__halo/preload*", "/__halo/warm*"]
   },
   // Per-visitor limits (Cloudflare's Rate Limiting binding). Raise or lower to taste.
   "ratelimits": [

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pond Music</title>
+<style>
+:root{--accent:#1fdf64}*{box-sizing:border-box}
+body{margin:0;background:#000;color:#fff;font:14px/1.4 Inter,system-ui,sans-serif;height:100dvh;display:grid;grid:'side main' minmax(0,1fr) 'bar bar' auto/230px minmax(0,1fr);gap:8px;padding:8px}
+aside,main{background:#121212;border-radius:10px;padding:18px;overflow-y:auto}aside{grid-area:side}main{grid-area:main;background:linear-gradient(color-mix(in srgb,var(--accent) 34%,#121212),#121212 300px)}
+h1{font-size:19px;margin:0 0 18px}h2{font-size:30px;margin:22px 0 14px}.back{color:#b3b3b3;text-decoration:none;display:block;margin-bottom:18px;font-weight:700}
+button,input{font:inherit;color:inherit;border:0;cursor:pointer}
+.tabs button{display:block;width:100%;text-align:left;background:none;color:#b3b3b3;font-weight:700;padding:10px;border-radius:6px}.tabs button[aria-pressed=true]{background:#2a2a2a;color:#fff}
+form{display:flex;gap:8px;max-width:520px}input[type=search]{flex:1;min-width:0;background:#242424;border-radius:999px;padding:12px 20px;cursor:text}form button{background:#fff;color:#000;font-weight:700;border-radius:999px;padding:0 20px}
+ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+li{position:relative;background:#181818;border-radius:8px;padding:12px;min-width:0;transition:background .2s}li:hover,li.playing{background:#282828}
+li img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;background:#333;box-shadow:0 8px 20px #0008}
+.info b,.info span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.info b{margin-top:10px}.info span,.info a,time{color:#b3b3b3;font-size:12px}li.playing b{color:var(--accent)}
+li>button{position:absolute;right:20px;top:calc(100% - 118px);background:var(--accent);color:#000;font-weight:800;border-radius:999px;padding:11px 18px;opacity:0;transform:translateY(8px);transition:.2s;box-shadow:0 6px 16px #000a}li:hover>button,li>button:focus-visible{opacity:1;transform:none}
+@media(hover:none){li>button{opacity:1;transform:none}}
+footer{grid-area:bar;display:grid;grid-template-columns:1fr 2fr;align-items:center;gap:16px;padding:6px 10px}#now{font-weight:700}audio{width:100%;color-scheme:dark;accent-color:var(--accent)}
+@media(max-width:700px){body{grid:'side' auto 'main' minmax(0,1fr) 'bar' auto/minmax(0,1fr)}aside h1,.back{display:none}.tabs{display:flex}footer{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<aside><a class="back" href="/">&larr; Back to the Pond</a><h1>&#128056; Pond Music</h1><div class="tabs"></div></aside>
+<main>
+  <form role="search"><input id="q" type="search" placeholder="What do you want to play?" aria-label="Search"><button>Search</button></form>
+  <h2>Trending now</h2>
+  <p id="status" role="status"></p>
+  <ul id="list"></ul>
+</main>
+<footer><div id="now">Pick a song</div><audio id="audio" controls></audio></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const audio = $('#audio');
+try { const a = localStorage.getItem('pond-accent'); if (a) document.documentElement.style.setProperty('--accent', a); } catch {}
+let source = 'audius', tracks = [], queueSource = '', current = -1, hls, searchNo = 0, playNo = 0;
+
+let listener;
+try { listener = localStorage.getItem('kp-listener'); } catch {}
+if (!listener) {
+  listener = 'kp-' + Math.random().toString(36).slice(2, 14);
+  try { localStorage.setItem('kp-listener', listener); } catch {}
+}
+
+async function api(path) {
+  const res = await fetch('/api/music/' + path, { headers: { 'x-listener-id': listener } });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error);
+  return data;
+}
+
+function el(tag, props = {}) { return Object.assign(document.createElement(tag), props); }
+const time = (s) => s ? Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') : '';
+let queue = [];
+
+async function load() {
+  const n = ++searchNo, from = source;
+  $('h2').textContent = $('#q').value ? 'Results' : 'Trending now';
+  $('#status').textContent = 'Loading...';
+  $('#list').replaceChildren();
+  try {
+    const data = await api(from + '?q=' + encodeURIComponent($('#q').value));
+    if (n !== searchNo) return;
+    tracks = data.tracks;
+    $('#status').textContent = tracks.length ? '' : 'No songs found';
+    render();
+  } catch (e) {
+    if (n === searchNo) $('#status').textContent = 'Could not load: ' + e.message;
+  }
+}
+
+// Titles come from outside services, so they are added as text, never as HTML
+function render() {
+  $('#list').replaceChildren(...tracks.map((t, i) => {
+    const li = el('li');
+    if (queueSource === source && queue[current]?.id === t.id) li.className = 'playing';
+    const info = el('div', { className: 'info' });
+    info.append(el('b', { textContent: t.title }), el('span', { textContent: t.artist || '' }));
+    for (const [href, text] of [[t.link, 'Source'], [t.license, 'License']]) {
+      if (/^https?:\/\//.test(href || '')) info.append(el('a', { href, textContent: text + ' ', target: '_blank', rel: 'noopener' }));
+    }
+    const btn = el('button', { type: 'button', textContent: '▶', ariaLabel: 'Play ' + t.title });
+    btn.onclick = () => { queue = tracks; queueSource = source; play(i); };
+    li.append(el('img', { src: t.art || 'data:,', alt: '' }), info, el('time', { textContent: time(t.duration) }), btn);
+    return li;
+  }));
+}
+
+async function play(i) {
+  const t = queue[i];
+  if (!t) return;
+  const n = ++playNo;
+  current = i;
+  audio.pause();
+  if (hls) { hls.destroy(); hls = null; }
+  $('#now').textContent = 'Loading ' + t.title + '...';
+  render();
+  try {
+    const stream = t.audio ? { url: t.audio } : await api(queueSource + '/' + encodeURIComponent(t.id));
+    if (n !== playNo) return;
+    if (stream.hls && window.Hls?.isSupported()) {
+      hls = new Hls();
+      hls.loadSource(stream.url);
+      hls.attachMedia(audio);
+      hls.on(Hls.Events.MANIFEST_PARSED, () => audio.play().catch(() => {}));
+    } else {
+      audio.src = stream.url;
+      audio.play().catch(() => {});
+    }
+    $('#now').textContent = t.title + ' by ' + (t.artist || 'unknown');
+  } catch (e) {
+    if (n === playNo) $('#now').textContent = 'Could not play: ' + e.message;
+  }
+}
+
+// Epidemic plays count against your plan, so only Audius moves on to the next song by itself
+audio.onended = () => { if (queueSource === 'audius') play(current + 1); };
+$('form').onsubmit = (e) => { e.preventDefault(); load(); };
+
+const names = { audius: 'Audius', epidemic: 'Epidemic Sound' };
+api('sources').then((data) => {
+  $('.tabs').replaceChildren(...data.sources.map((id) => {
+    const tab = el('button', { type: 'button', textContent: names[id] });
+    tab.setAttribute('aria-pressed', id === source);
+    tab.onclick = () => {
+      source = id;
+      for (const x of $('.tabs').children) x.setAttribute('aria-pressed', x === tab);
+      load();
+    };
+    return tab;
+  }));
+}).catch(() => { $('#status').textContent = 'Could not reach the music server.'; });
+load();
+</script>
+</body>
+</html>

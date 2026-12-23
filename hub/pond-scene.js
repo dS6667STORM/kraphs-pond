@@ -7,13 +7,20 @@
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rnd = (a, b) => a + Math.random() * (b - a);
   const SKY = { frogs: ['#061a22', '#0a3a34', '#06241c'], sunset: ['#2b1846', '#8a3f5c', '#1c1426'], night: ['#03050d', '#0d1838', '#050914'] };
-  const PICS = { forest: 'themes/forest.jpg', lake: 'themes/lake.jpg', original: 'pond-bg.jpg', pikachu: 'themes/pikachu.jpg', charizard: 'themes/charizard.jpg', spider: 'themes/spider.jpg', dunes: 'themes/dunes.jpg', redsun: 'themes/redsun.jpg', chrome: 'themes/chrome.jpg', santa: 'themes/santa.jpg', koi: 'themes/koi.jpg', eyeflame: 'themes/eyeflame.jpg', hunter: 'themes/hunter.jpg', comet: 'themes/comet.jpg', instinct: 'themes/instinct.jpg', island: 'themes/island.jpg', neongoku: 'themes/neongoku.jpg', bleach: 'themes/bleach.jpg', rooftop: 'themes/rooftop.jpg', flame: 'themes/flame.jpg', sukuna: 'themes/sukuna.jpg', kaneki: 'themes/kaneki.jpg', tanjiro: 'themes/tanjiro.jpg', levi: 'themes/levi.jpg', wall: 'themes/wall.jpg', titan: 'themes/titan.jpg', scouts: 'themes/scouts.jpg', fireflies: 'themes/fireflies.jpg', lilysunset: 'themes/lilysunset.jpg', moonpond: 'themes/moonpond.jpg', rainforest: 'themes/rainforest.jpg' };
+  const PICS = {w0:'themes/w0.webp',w1:'themes/w1.webp',w2:'themes/w2.webp',w3:'themes/w3.webp',w4:'themes/w4.webp',w5:'themes/w5.webp',w6:'themes/w6.webp',w7:'themes/w7.webp',w8:'themes/w8.webp',w9:'themes/w9.webp',w10:'themes/w10.webp',w11:'themes/w11.webp',w12:'themes/w12.webp',w13:'themes/w13.webp',w14:'themes/w14.webp',w15:'themes/w15.webp',w16:'themes/w16.webp',w17:'themes/w17.webp',w18:'themes/w18.webp', forest: 'themes/forest.jpg', lake: 'themes/lake.jpg', original: 'pond-bg.jpg', pikachu: 'themes/pikachu.jpg', charizard: 'themes/charizard.jpg', spider: 'themes/spider.jpg', dunes: 'themes/dunes.jpg', redsun: 'themes/redsun.jpg', chrome: 'themes/chrome.jpg', santa: 'themes/santa.jpg', koi: 'themes/koi.jpg', eyeflame: 'themes/eyeflame.jpg', hunter: 'themes/hunter.jpg', comet: 'themes/comet.jpg', instinct: 'themes/instinct.jpg', island: 'themes/island.jpg', neongoku: 'themes/neongoku.jpg', bleach: 'themes/bleach.jpg', rooftop: 'themes/rooftop.jpg', flame: 'themes/flame.jpg', sukuna: 'themes/sukuna.jpg', kaneki: 'themes/kaneki.jpg', tanjiro: 'themes/tanjiro.jpg', levi: 'themes/levi.jpg', wall: 'themes/wall.jpg', titan: 'themes/titan.jpg', scouts: 'themes/scouts.jpg', fireflies: 'themes/fireflies.jpg', lilysunset: 'themes/lilysunset.jpg', moonpond: 'themes/moonpond.jpg', rainforest: 'themes/rainforest.jpg' };
   let theme = 'forest', video = null;
   try { theme = localStorage.getItem('pond-theme') || theme; } catch {}
   if (theme === 'pond') theme = 'frogs';
   if (!SKY[theme] && !PICS[theme]) theme = 'forest';
   // A picture sits behind the canvas, darkened so text stays readable. The original Pond also has its video.
+  const ACCENT = {"w0": "#ad88d2", "w1": "#775bff", "w2": "#80a1da", "w3": "#73c0e7", "w4": "#888ed2", "w5": "#f3ca66", "w6": "#fd5d8e", "w7": "#d2af88", "w8": "#5b5bff", "w9": "#8888d2", "w10": "#6d98ed", "w11": "#d29a88", "w12": "#e3d877", "w13": "#d2be88", "w14": "#e0937a", "w15": "#889ed2", "w16": "#eb6f71", "w17": "#88a5d2", "w18": "#88d2b3", "rooftop": "#78c1e2", "tanjiro": "#88bcd2", "kaneki": "#88a2d2", "fireflies": "#7ccede", "flame": "#e39b76", "redsun": "#e28378", "bleach": "#70b4ea", "lake": "#88bbd2", "forest": "#b5d288", "eyeflame": "#5ebffb", "moonpond": "#8092da", "dunes": "#5ba0ff", "lilysunset": "#e29778", "titan": "#88c7d2", "santa": "#ff5b5c", "levi": "#d2b388", "rainforest": "#85d5c6", "chrome": "#adadad", "scouts": "#d2b888", "island": "#688cf2", "hunter": "#88add2", "neongoku": "#d288d2", "sukuna": "#f06a6e", "charizard": "#d98481", "koi": "#d2bf88", "pikachu": "#fba95f", "comet": "#d49686", "instinct": "#7888e2", "wall": "#d288b2", "spider": "#da8088"};
+  function tint() {
+    const a = ACCENT[theme] || '#8fe07a', r = document.documentElement.style;
+    r.setProperty('--accent', a); r.setProperty('--accent-soft', a + '26');
+    try { localStorage.setItem('pond-accent', a); } catch {}
+  }
   function wallpaper() {
+    tint();
     cv.style.background = PICS[theme] ? `linear-gradient(#0006,#0008),url(/hub/media/${PICS[theme]}) center/cover` : '';
     video?.remove(); video = null;
     if (theme !== 'original' || still) return;

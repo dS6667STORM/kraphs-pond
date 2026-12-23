@@ -6,6 +6,8 @@
 // natively, so the 10 ms CPU limit of the free plan is not a problem. JavaScript is never
 // rewritten; /__halo/_v*/client.js (a static asset) hooks fetch/XHR/WebSocket in the page.
 
+import music from '../proxy/music.js';
+
 const PREFIX = 'halo~';
 const SKIP = /^(?:javascript|data|blob|about|mailto|tel|sms|intent|chrome|file):/i;
 // Never proxy to the machine's own network: localhost, private/internal names, and any numeric
@@ -111,7 +113,7 @@ export function withConsent(host, cookies) {
 }
 
 // Replaced by build.mjs with the hash of client.js, so a new version is never served stale.
-const CLIENT_VER = '36055bece7';
+const CLIENT_VER = '14e69b8136';
 
 export function toProxy(value, base) {
   const v = String(value || '').trim();
@@ -355,6 +357,12 @@ export default {
   async fetch(request, env, ctx) {
     const { pathname } = new URL(request.url);
     if (pathname.startsWith('/p/')) return proxy(request, env, ctx);
+    if (pathname.startsWith('/api/music/')) {
+      if (request.method !== 'GET') return Response.json({ error: 'GET only' }, { status: 405 });
+      if (await limited(request, env, 'LIMITER')) return Response.json({ error: 'Too many requests. Wait a minute.' }, { status: 429 });
+      const r = await music.handle(new URL(request.url), env, request.headers.get('x-listener-id'));
+      return Response.json(r.body, { status: r.status, headers: { 'cache-control': 'no-store' } });
+    }
     if (pathname === '/__halo/unlock') return unlock(request, env);
     // Tiny pings the browser makes; answering them here avoids 404 noise.
     if (pathname === '/__halo/blocked') return Response.json([]);

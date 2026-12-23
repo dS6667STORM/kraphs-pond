@@ -2201,6 +2201,7 @@ function hubRoute(req, res, url) {
   const p = url.split('?')[0];
   const typedPassword = access.enabled && access.check(req.headers.cookie); // signed in with ACCESS_PASSWORD
   if (p === '/games' || p === '/games/' || (p === '/' && !typedPassword)) return sendHubIndex(req, res), true;
+  if (p === '/music' || p === '/music/') return sendHubFile(req, res, 'music.html'), true;
   if (p === '/cinema' || p === '/cinema/') return sendHubFile(req, res, 'cinema/index.html'), true;
   if (p.startsWith('/hub/')) return sendHubFile(req, res, p.slice(5)), true;
   if (p === '/halo' || p === '/halo/') {
@@ -2208,6 +2209,23 @@ function hubRoute(req, res, url) {
     return serveIndex(req, res), true;
   }
   return false;
+}
+
+// Pond Music: 60 requests a minute per visitor, so nobody can use up your API quota.
+const music = require('./proxy/music');
+const musicHits = new Map();
+setInterval(() => musicHits.clear(), 60_000).unref();
+function musicRoute(req, res) {
+  const send = (status, body) => {
+    res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
+    res.end(JSON.stringify(body));
+  };
+  if (req.method !== 'GET') return send(405, { error: 'GET only' });
+  const who = limitKey(clientIp(req));
+  musicHits.set(who, (musicHits.get(who) || 0) + 1);
+  if (musicHits.get(who) > 60) return send(429, { error: 'Too many requests. Wait a minute.' });
+  music.handle(new URL(req.url, 'http://pond'), process.env, req.headers['x-listener-id'])
+    .then((r) => send(r.status, r.body), () => send(500, { error: 'Something went wrong' }));
 }
 
 let chat = null, accounts = null, ai = null;
@@ -2239,6 +2257,7 @@ function handle(req, res) {
   if (chat && url.split('?')[0] === '/hub/chat') return chat(req, res);
   if (ai && url.split('?')[0] === '/hub/ai') return ai(req, res);
   if (accounts && url.split('?')[0] === '/hub/account') return accounts.handle(req, res);
+  if (HUB_ON && url.startsWith('/api/music/')) return musicRoute(req, res);
   if (hubRoute(req, res, url)) return;
   if (gate(req, res, url)) return;
   metrics.begin();

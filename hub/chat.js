@@ -23,11 +23,11 @@
   const style = document.createElement('style');
   style.textContent = `
 #pc-btn,#pc{position:fixed;right:16px;z-index:9000;font:400 15px/1.4 Inter,system-ui,sans-serif;color:#dbe6df}
-#pc-btn{bottom:calc(86px + env(safe-area-inset-bottom));border:0;border-radius:18px;padding:13px 22px;font-weight:700;color:#04210f;background:#4ade80;box-shadow:0 8px 24px #0006;cursor:pointer}
+#pc-btn{bottom:calc(86px + env(safe-area-inset-bottom));border:0;border-radius:18px;padding:13px 22px;font-weight:700;color:#04210f;background:var(--accent,#4ade80);box-shadow:0 8px 24px #0006;cursor:pointer}
 #pc{bottom:calc(142px + env(safe-area-inset-bottom));width:min(520px,calc(100vw - 32px));height:min(600px,calc(100vh - 170px));border-radius:12px;display:flex;overflow:hidden;background:#2b312e;box-shadow:0 24px 60px #000a;text-align:left}
 #pc *{box-sizing:border-box}#pc[hidden],#pc [hidden]{display:none!important}
 #pc button,#pc input{font:inherit;color:inherit;border:0;margin:0}#pc button{cursor:pointer;background:none}
-#pc :focus-visible{outline:2px solid #4ade80}
+#pc :focus-visible{outline:2px solid var(--accent,#4ade80)}
 #pc nav button{font-size:13px;width:100%;text-align:left;padding:6px 8px;border-radius:6px;color:#8fa298}#pc nav button.on{background:#ffffff18;color:#fff}
 #pc .tray.giphy{display:block;height:260px}#pc .tray .q{width:100%;background:#1a1f1c;border-radius:8px;padding:8px}#pc .tray .hits{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 0}
 #pc nav{width:108px;padding-inline:6px!important;background:#1a1f1c;display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:8px}
@@ -57,7 +57,7 @@
 #pc label{display:grid;gap:5px;font-size:12px;font-weight:700;color:#b9c9c0;text-transform:uppercase}
 #pc label input{background:#1a1f1c;border-radius:8px;padding:11px 12px;width:100%;text-transform:none;font-size:15px;font-weight:400}
 #pc label.show{display:flex;align-items:center;gap:7px;text-transform:none;font-weight:400}#pc label.show input{width:auto}
-#pc .go{background:#4ade80;color:#04210f;font-weight:700;padding:12px;border-radius:8px}
+#pc .go{background:var(--accent,#4ade80);color:#04210f;font-weight:700;padding:12px;border-radius:8px}
 @media(max-width:520px){#pc nav{width:92px}}
 @media(min-width:900px){body.pc-open #page-browser.active{padding-right:536px}body.pc-open:has(#page-browser.active) #pc{top:8px;bottom:8px;right:8px;height:auto}}
 #pc-btn[hidden]{display:none}
@@ -67,7 +67,7 @@ body.pc-app #pc .auth>*{width:min(400px,100%);align-self:center}body.pc-app #pc{
 #pc nav div{width:auto;height:auto;display:flex;align-items:center;justify-content:flex-start;gap:10px;background:none;padding:4px 8px 14px;border-bottom:1px solid #ffffff14;margin-bottom:8px}
 #pc nav div::after{content:'Karph’s Pond';font:700 16px system-ui;color:#eafff2}
 #pc nav button{font-size:15px;padding:9px 12px;border-radius:10px;transition:.15s}#pc nav button:hover{background:#7dffb012;color:#eafff2}
-#pc nav button.on{background:linear-gradient(90deg,#4ade8038,#4ade8010);box-shadow:inset 3px 0 #4ade80;font-weight:700}
+#pc nav button.on{background:linear-gradient(90deg,#4ade8038,#4ade8010);box-shadow:inset 3px 0 var(--accent,#4ade80);font-weight:700}
 #pc header{padding:16px 22px;font-size:17px;box-shadow:none;border-bottom:1px solid #7dffb018;background:#0e1d17cc}
 #pc header button{padding:6px 12px;border-radius:999px;background:#ffffff0d}
 #pc ol{padding:16px 0}#pc li{padding:2px 22px}#pc li.first{margin-top:18px}#pc li:hover{background:#7dffb00a}
@@ -75,9 +75,9 @@ body.pc-app #pc .auth>*{width:min(400px,100%);align-self:center}body.pc-app #pc{
 #pc li>div:not(.av){line-height:1.55}
 #pc li img{width:280px;border-radius:14px;border:1px solid #7dffb022}
 #pc form[data-say]{margin:6px 18px 18px;padding:7px 8px 7px 12px;border-radius:999px;background:#142a20;border:1px solid #7dffb030}
-#pc form[data-say]:focus-within{border-color:#4ade80;box-shadow:0 0 0 3px #4ade8026}
+#pc form[data-say]:focus-within{border-color:var(--accent,#4ade80);box-shadow:0 0 0 3px #4ade8026}
 #pc form[data-say] button{border-radius:999px;padding:8px 12px}
-#pc form[data-say] button:last-child{background:#4ade80;color:#04210f;padding:9px 20px}
+#pc form[data-say] button:last-child{background:var(--accent,#4ade80);color:#04210f;padding:9px 20px}
 #pc .tray{background:#0f2018;border:1px solid #7dffb022;margin:0 18px;border-radius:18px}
 @media(max-width:620px){#pc nav{width:104px}#pc nav div::after{content:none}}
 #pc{background:#14241c;border:0}
@@ -88,7 +88,7 @@ body.pc-app #pc .auth>*{width:min(400px,100%);align-self:center}body.pc-app #pc{
 #pc nav div::after{content:'Karph’s Pond'}#pc nav .me::after{content:none}
 #pc nav .me{margin:auto -10px -14px;padding:10px 12px;background:#0a130f;display:flex;align-items:center;gap:9px;font-weight:700;color:#eafff2}
 #pc .me i{flex:none;width:34px;height:34px;border-radius:50%;background:#3f9d63;display:grid;place-items:center;font-style:normal;position:relative}
-#pc .me i::after{content:'';position:absolute;right:-1px;bottom:-1px;width:9px;height:9px;border-radius:50%;background:#4ade80;border:2px solid #0a130f}
+#pc .me i::after{content:'';position:absolute;right:-1px;bottom:-1px;width:9px;height:9px;border-radius:50%;background:var(--accent,#4ade80);border:2px solid #0a130f}
 #pc .me span{overflow:hidden;text-overflow:ellipsis}
 #pc .main{background:#16271f}
 #pc header{background:#16271f;border-bottom:1px solid #00000055;box-shadow:0 1px 4px #0005}
@@ -113,7 +113,12 @@ body.pc-app #pc{background:#07140f66}body.pc-app #pc nav{background:#08140ee0}bo
 #pc .tray p{flex:none;padding-top:4px}
 body.pc-app #pc{background:#14241cd9}body.pc-app #pc .main{background:#16271fc4}#pc .auth{background:radial-gradient(circle at 50% 0,#2f5c4199,transparent 65%)}
 @media(max-width:620px){#pc nav{width:104px;padding-inline:6px!important}#pc nav button{font-size:13px;padding:7px 4px;white-space:nowrap}#pc nav button::before{font-size:14px}#pc nav .me{margin-inline:-6px}#pc .me span,#pc nav h4{display:none}#pc nav div::after{content:none}
-#pc form[data-say]{margin-inline:8px;gap:0;padding-inline:4px}#pc form[data-say] button{padding:7px 6px}#pc form[data-say] button:last-child{padding:8px 11px}#pc .tray{margin-inline:8px}}`;
+#pc form[data-say]{margin-inline:8px;gap:0;padding-inline:4px}#pc form[data-say] button{padding:7px 6px}#pc form[data-say] button:last-child{padding:8px 11px}#pc .tray{margin-inline:8px}}
+#pc li.first{margin-top:20px}#pc li b{font-size:15.5px}#pc .av{box-shadow:0 0 0 2px #ffffff14}
+#pc header{min-height:58px;font-size:17px}#pc header i{color:var(--accent,#4ade80)}
+#pc nav button{transition:background .15s,transform .15s}#pc nav button:hover{transform:translateX(3px)}#pc nav button.on{background:color-mix(in srgb,var(--accent,#4ade80) 24%,transparent);color:#fff}
+#pc form[data-say]{border:1px solid #ffffff1f;border-radius:16px;box-shadow:0 8px 24px #0006}#pc form[data-say]:focus-within{border-color:var(--accent,#4ade80)}
+#pc ol::-webkit-scrollbar{width:8px}#pc ol::-webkit-scrollbar-thumb{background:#ffffff26;border-radius:8px}`;
 
   const button = document.createElement('button');
   button.id = 'pc-btn'; button.type = 'button'; button.textContent = 'Chat';
@@ -329,6 +334,7 @@ body.pc-app #pc{background:#14241cd9}body.pc-app #pc .main{background:#16271fc4}
   back.id = 'pond-back'; back.type = 'button'; back.textContent = '← Pond';
   back.onclick = () => document.querySelector('[data-page="home"]')?.click();
   document.body.append(back);
+  try { const a = localStorage.getItem('pond-accent'); if (a) document.documentElement.style.setProperty('--accent', a); } catch {}
   setMode('login'); signed('');
 
   // Chat is its own app at /?chat. The rail's Chat button opens it.

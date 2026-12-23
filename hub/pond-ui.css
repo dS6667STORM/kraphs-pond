@@ -23,3 +23,8 @@ body::before,body::after,#stars,.noise{display:none!important}
 .game-card,.app-card{border-radius:18px!important;transition:transform .18s,box-shadow .18s}
 .game-card:hover,.app-card:hover{transform:translateY(-6px) scale(1.03);box-shadow:0 18px 40px #0009,0 0 0 2px #4ade80}
 @media(prefers-reduced-motion:reduce){.hero h1{animation:none}}
+/* Follow the wallpaper color */
+html #page-home .hero h1,html #page-home .hero h1 *{background:none!important;-webkit-text-fill-color:currentColor!important}
+html #page-home .hero h1{color:#fff!important}html #page-home .hero h1 span{color:var(--accent)!important}
+html #page-home .search-wrap input,html #pond-pills button,html .topbar{border-color:color-mix(in srgb,var(--accent) 55%,transparent)!important;background-color:color-mix(in srgb,var(--accent) 12%,#07090ccc)!important}
+html .topbar svg,html .topbar .nav-btn{color:var(--accent)!important}

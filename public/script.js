@@ -8036,3 +8036,6 @@
   renderFavorites();
   gkStartup(); // a new window's page, your last session, or the start page
 })();
+
+// Follow the Pond wallpaper's color.
+try { const a = localStorage.getItem('pond-accent'); if (a) document.documentElement.style.setProperty('--accent', a); } catch {}

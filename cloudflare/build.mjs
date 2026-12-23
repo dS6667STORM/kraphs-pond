@@ -7,7 +7,7 @@ const walk = (dir, fn) => fs.readdirSync(dir, { withFileTypes: true }).forEach((
 
 walk(path.join(root, 'hub'), (f) => { const r = path.relative(root, f); put(r, r); });          // /hub/...
 put('hub/index.html', 'index.html'); put('hub/index.html', 'games/index.html');              // / and /games
-put('hub/cinema/index.html', 'cinema/index.html'); put('public/index.html', 'halo/index.html'); // /cinema, /halo
+put('hub/music.html', 'music/index.html'); put('hub/cinema/index.html', 'cinema/index.html'); put('public/index.html', 'halo/index.html'); // /cinema, /halo
 walk(path.join(root, 'public'), (f) => { const r = path.relative(path.join(root, 'public'), f); if (r !== 'index.html') put('public/' + r, '__halo/ui/' + r); });
 
 // The hub page carries the loader's version and hash (hub/bootstrap.js checks them).
