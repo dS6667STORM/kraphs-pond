@@ -19,7 +19,7 @@
     { id: 'ecosia', name: 'Ecosia', keyword: '@ecosia', color: '#36acb8',
       search: 'https://www.ecosia.org/search?q=%s', suggest: 'https://ac.ecosia.org/autocomplete?q=%s&type=list' },
   ];
-  const DEFAULT_ENGINE = 'duckduckgo';
+  const DEFAULT_ENGINE = 'google';
   const fillEngine = (template, q) => template.split('%s').join(encodeURIComponent(q));
   const LOGO = '/__halo/ui/icon.svg';
 
@@ -1286,18 +1286,13 @@
   // First visit: start with the popular sites, each with its real logo.
   const DEFAULT_FAVORITES = [
     { name: 'YouTube', url: 'https://www.youtube.com', icon: 'youtube' },
-    { name: 'TikTok', url: 'https://www.tiktok.com', icon: 'tiktok' },
-    { name: 'Roblox', url: 'https://www.roblox.com', icon: 'roblox' },
-    { name: 'Geometry Dash', url: 'https://geometrydash.com', icon: 'geometrydash' },
-    { name: 'Kick', url: 'https://kick.com', icon: 'kick' },
-    { name: 'Twitch', url: 'https://www.twitch.tv', icon: 'twitch' },
-    { name: 'Snapchat', url: 'https://www.snapchat.com', icon: 'snapchat' },
-    { name: 'Instagram', url: 'https://www.instagram.com', icon: 'instagram' },
     { name: 'Discord', url: 'https://discord.com/app', icon: 'discord' },
-    { name: 'Music', url: 'https://music.youtube.com', icon: 'music' }
+    { name: 'Reddit', url: 'https://www.reddit.com', icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23ff4500'/%3E%3Cellipse cx='12' cy='14' rx='7' ry='5' fill='%23fff'/%3E%3Ccircle cx='9.5' cy='13' r='1.3' fill='%23ff4500'/%3E%3Ccircle cx='14.5' cy='13' r='1.3' fill='%23ff4500'/%3E%3Ccircle cx='17' cy='6' r='1.6' fill='%23fff'/%3E%3Cpath d='M12 9l1-4 4 1' stroke='%23fff' fill='none'/%3E%3C/svg%3E" },
+    { name: 'TikTok', url: 'https://www.tiktok.com', icon: 'tiktok' }
   ];
   let favorites = load('halo-favorites', null);
-  if (!Array.isArray(favorites)) { favorites = DEFAULT_FAVORITES.map((f) => ({ ...f })); save('halo-favorites', favorites); }
+  const OLD = 'YouTube,TikTok,Roblox,Geometry Dash,Kick,Twitch,Snapchat,Instagram,Discord,Music'; // untouched old tiles
+  if (!Array.isArray(favorites) || favorites.map((f) => f.name).join() === OLD) { favorites = DEFAULT_FAVORITES.map((f) => ({ ...f })); save('halo-favorites', favorites); }
   const favGrid = $('favGrid');
 
   function renderFavorites() {
@@ -8035,6 +8030,27 @@
   // ---------- Start ----------
   renderFavorites();
   gkStartup(); // a new window's page, your last session, or the start page
+  // New tab: engine chip, pencil button and split screen for websites.
+  const chip = Object.assign(document.createElement('button'), { type: 'button', className: 'ref-engine', title: 'Change search engine' });
+  chip.onclick = () => $('kbCustomizeBtn') && $('engineManageToggle')?.click();
+  document.getElementById('searchForm').prepend(chip);
+  const label = () => { chip.textContent = currentEngine().name + ' ▾'; };
+  label(); setInterval(label, 1000);
+  chip.onclick = () => { const list = ['google', 'duckduckgo', 'bing']; settings.engine = list[(list.indexOf(settings.engine) + 1) % list.length]; label(); };
+  const pencil = Object.assign(document.createElement('button'), { type: 'button', className: 'ref-pencil', textContent: '✎', title: 'Customize' });
+  pencil.onclick = () => $('kbCustomizeBtn').click();
+  document.getElementById('ntp').append(pencil);
+  if (!window.name.startsWith('split')) {
+    let pane = null;
+    const split = Object.assign(document.createElement('button'), { type: 'button', className: 'ref-split', textContent: '◧ Split', title: 'Two websites side by side' });
+    split.onclick = () => {
+      if (pane) { pane.remove(); pane = null; }
+      else { pane = Object.assign(document.createElement('iframe'), { name: 'split-pane', src: location.pathname, className: 'ref-pane', allow: 'fullscreen; autoplay; gamepad; clipboard-write' }); document.body.append(pane); }
+      document.documentElement.classList.toggle('ref-splitting', !!pane);
+    };
+    document.body.append(split);
+  }
+
 })();
 
 // Follow the Pond wallpaper's color.

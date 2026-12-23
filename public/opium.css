@@ -138,3 +138,25 @@ html #gkAllTabs { display: none !important; }
 .pt--night { background: radial-gradient(circle at 80% 24%, #eafff6 0 7%, transparent 8%), linear-gradient(180deg, #030914, #1c4a52); --w1: #0a3a3c; --w2: #04161c; --tr: #071a1d; }
 .pt--dusk { background: radial-gradient(circle at 24% 80%, rgba(255, 170, 110, .9), transparent 55%), linear-gradient(180deg, #171a42, #5a3d6e 60%, #f08a5a); --w1: #6a3a5a; --w2: #120f2a; --tr: #1a1230; }
 .pt--dawn { background: linear-gradient(180deg, #16294d, #4d7694 55%, #f6c9a4); --w1: #6f95a4; --w2: #0d2433; --tr: #18323a; }
+
+/* Match the reference new tab */
+#ntp .op-brand{font:400 110px/1.2 'Great Vibes','Brush Script MT',cursive;border-bottom:2px solid #fff;background:none;-webkit-text-fill-color:#fff;-webkit-box-reflect:unset;margin-bottom:60px}
+#ntp .op-brand svg{display:none}
+#ntp #searchForm{width:min(640px,92vw);height:56px;border-radius:28px;background:#ffffff1f;border:1px solid #ffffff55;display:flex;align-items:center;padding:0 20px;gap:12px}
+#ntp #searchForm .search__icon{display:none}
+#ntp #searchForm input{background:none;border:0;flex:1;padding:0;box-shadow:none}
+.ref-engine{background:none;border:0;color:#fff;font-weight:600;cursor:pointer}
+#ntp #favGrid{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:40px}
+#ntp #favGrid>*{width:100px;height:100px;border-radius:16px;background:#ffffff10;border:1px solid #ffffff1a;justify-content:center}
+.ref-pencil{position:fixed;right:12px;bottom:12px;width:46px;height:46px;border-radius:50%;background:#222c;color:#fff;border:1px solid #ffffff33;font-size:20px;cursor:pointer}
+.ref-split{position:fixed;right:68px;bottom:18px;z-index:60;padding:8px 14px;border-radius:20px;background:#222c;color:#fff;border:1px solid #ffffff33;cursor:pointer}
+.ref-splitting body{width:50%;transform:translateZ(0);height:100vh}
+.ref-splitting .ref-pane{position:fixed;left:100%;top:0;width:100%;height:100%;border:0;border-left:3px solid #555;z-index:80}
+:root{--bg:#141414!important;--panel:#1c1c1c!important;--panel-2:#222!important;--accent:#ddd!important;--line:#ffffff22!important}
+
+#ntp #favGrid>*:has(.fav--empty){display:none}
+#ntp .op-brand{font-size:92px}
+#chrome,#chrome .tabbar{background:#141414!important}
+#chrome .toolbar,#chrome .tab.active,#chrome .tab--active,#chrome [aria-selected=true]{background:#1f1f1f!important}
+#chrome .toolbar>*:not(.toolbar__nav):not(.toolbar__end){background-color:#262626;border-color:#3a3a3a;border-radius:20px}
+#ntp .favorites,#ntp #favGrid{width:min(560px,96vw);max-width:none}

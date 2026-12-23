@@ -7,6 +7,7 @@ require('./proxy/dotenv').load(); // settings from .env, before anything reads t
 
 const http = require('http');
 const http2 = require('http2');
+process.env.UV_THREADPOOL_SIZE ||= '16'; // more DNS lookups at once (default 4);
 const https = require('https');
 const net = require('net');
 const tls = require('tls');

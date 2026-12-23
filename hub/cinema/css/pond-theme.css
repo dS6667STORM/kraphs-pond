@@ -1,7 +1,7 @@
 /* Kraphs Pond Cinema: same look as the Pond (dark green glass, mint accent, serif headings). Loaded last. */
 :root{--kraphs-red:#7dffa8;--kraphs-red-2:#4fd18f;--kraphs-bg:#06110c;--kraphs-card:rgba(11,28,20,.8);--kraphs-line:rgba(125,255,168,.14);--kraphs-muted:#9db8a9;
   --pond-ink:#05100a;--pond-glass:rgba(8,22,16,.62);--pond-edge:rgba(125,255,168,.18);--pond-r:16px}
-body#siteBody,body#siteBody.light-mode{background:linear-gradient(rgba(3,10,7,.8),rgba(3,10,7,.93)),url(/hub/media/pond-bg.jpg) center/cover fixed #06110c!important;
+body#siteBody,body#siteBody.light-mode{background:linear-gradient(rgba(3,10,7,.8),rgba(3,10,7,.93)),url(/hub/media/themes/original.jpg) center/cover fixed #06110c!important;
   --primary:#7dffa8;--primary-foreground:#05100a;--mb-accent:#7dffa8;--mb-accent-2:#4fd18f;--mb-pink:#7dffa8;--mb-green:#7dffa8;--secondary:rgba(125,255,168,.1)}
 body#siteBody ::selection{background:#7dffa8;color:#05100a}
 body#siteBody ::-webkit-scrollbar-thumb{background:rgba(125,255,168,.3)}
@@ -55,3 +55,10 @@ body#siteBody input:not([type=checkbox]):not([type=radio]):not([type=range]),bod
 body#siteBody input:focus,body#siteBody select:focus,body#siteBody textarea:focus{border-color:#7dffa8!important;box-shadow:0 0 0 3px rgba(125,255,168,.15)!important;outline:none}
 body#siteBody input[type=checkbox],body#siteBody input[type=radio],body#siteBody input[type=range]{accent-color:#7dffa8}
 body#siteBody .modal-content [class*="info"],body#siteBody .modal-content .meta-card{border-color:var(--pond-edge)!important}
+
+/* Premium polish */
+body#siteBody{letter-spacing:.01em}
+#siteBody img{border-radius:14px}
+#siteBody button{border-radius:999px;transition:transform .2s,box-shadow .2s,filter .2s}
+#siteBody button:hover{transform:translateY(-2px);filter:brightness(1.15);box-shadow:0 8px 24px #0008}
+#siteBody h1,#siteBody h2{font-weight:800;letter-spacing:-.02em;text-shadow:0 4px 20px #000a}

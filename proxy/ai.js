@@ -16,15 +16,40 @@ function providers(env) {
     { id: 'navy', key: env.NAVY_KEY, base: 'https://api.navy/v1' },
     { id: 'cloudflare', key: cf && env.CF_KEY, base: `https://api.cloudflare.com/client/v4/accounts/${cf}/ai/v1`, first: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
       fixed: ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-3.1-8b-instruct-fast'] },
-  ].filter((p) => p.key);
+  ].filter((p) => p.key).sort((a, b) => (b.id === 'groq') - (a.id === 'groq')); // Groq answers fastest
 }
 const NOT_CHAT = /embed|image|tts|audio|live|whisper|rerank|guard|moderation|safety|ocr|transcri|speech|video|dall|flux|diffusion|sora|veo/i;
 
 const SYSTEM = `You are Frog AI in Kraphs Pond. Be friendly and suitable for all ages.
 Answer the question first, then add only what helps. Match the length to the question.
-For maths, logic and code, work carefully and check the result before answering. Give complete, runnable code in fenced blocks.
+Think about what the person really needs and give concrete, expert detail. For maths, logic and code, work carefully and check the result before answering. Give complete, runnable code in fenced blocks.
 If a request is unclear, state your assumption or ask one short question. Say when you are not sure; never invent facts, links or quotes.
 You cannot browse the web. Use Markdown headings and lists only when they make the answer easier to read.`;
+
+const SUPER = 'Super AI';
+// Super AI: match the question to a specialist. Each entry is [provider, model name pattern], best first.
+const SPECIALISTS = {
+  vision: [['gemini', /flash|pro/]],
+  code: [['openrouter', /coder|deepseek|qwen/i], ['nvidia', /coder|deepseek|qwen/i], ['gemini', /pro/], ['gemini', /flash/]],
+  reason: [['openrouter', /deepseek-r|reason|think/i], ['nvidia', /deepseek|nemotron/i], ['gemini', /pro/], ['gemini', /flash/]],
+  write: [['gemini', /flash|pro/], ['mistral', /./]],
+  quick: [['groq', /./], ['cloudflare', /./], ['gemini', /flash/]],
+};
+function kindOf(content) {
+  if (Array.isArray(content) && content.some((c) => c.type === 'image_url')) return 'vision';
+  const t = Array.isArray(content) ? content.map((c) => c.text || '').join(' ') : String(content || '');
+  if (/```|\b(code|bug|javascript|python|html|css|function|script|compile)\b/i.test(t)) return 'code';
+  if (/\b(solve|prove|calculate|math|equation|algebra|physics|logic)\b|\d\s*[-+*\/^=]\s*\d/i.test(t)) return 'reason';
+  if (/\b(write|essay|story|poem|email|rewrite|translate|summari[sz]e)\b/i.test(t)) return 'write';
+  return 'quick';
+}
+function specialist(list, kind) {
+  for (const [id, want] of SPECIALISTS[kind]) {
+    const hit = list.find((x) => x.p.id === id && want.test(x.m));
+    if (hit) return hit;
+  }
+  return list[0];
+}
 
 function createAI({ env = process.env, model, keyOf, userOf }) {
   const limiter = createLimiter({ perSecond: 0.1, burst: 5 });
@@ -58,13 +83,28 @@ function createAI({ env = process.env, model, keyOf, userOf }) {
       const list = await load();
       if (!list.length) return fail(502, 'No AI models are available right now.');
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
-      return res.end(JSON.stringify({ models: list.map((x) => x.id), model: list.some((x) => x.id === wanted) ? wanted : list[0].id }));
+      return res.end(JSON.stringify({ models: [SUPER], model: SUPER }));
     }
     let body = '';
     req.setEncoding('utf8');
     req.on('data', (c) => { if (body.length <= 4000000) body += c; });
     req.on('end', async () => {
       if (body.length > 4000000) return fail(413, 'That chat is too long. Start a new one.');
+      let draw;
+      try { draw = JSON.parse(body).image; } catch {}
+      if (typeof draw === 'string') {
+        if (!env.CF_ACCOUNT_ID || !env.CF_KEY) return fail(503, 'Images need CF_ACCOUNT_ID and CF_KEY in .env.');
+        if (!limiter.take(keyOf(req)).ok) return fail(429, 'Slow down a little.');
+        try {
+          const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${env.CF_ACCOUNT_ID}/ai/run/@cf/black-forest-labs/flux-1-schnell`, {
+            method: 'POST', signal: AbortSignal.timeout(60000), headers: { authorization: 'Bearer ' + env.CF_KEY, 'content-type': 'application/json' },
+            body: JSON.stringify({ prompt: draw.slice(0, 2000) }) });
+          const image = (await r.json()).result?.image;
+          if (!r.ok || !image) return fail(502, 'Could not make that image.');
+          res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+          return res.end(JSON.stringify({ image }));
+        } catch { return fail(502, 'Could not make that image.'); }
+      }
       let messages, asked, think = false;
       try {
         const data = JSON.parse(body);
@@ -80,14 +120,16 @@ function createAI({ env = process.env, model, keyOf, userOf }) {
       res.on('close', () => stop.abort());
       try {
         const list = await load();
-        const chosen = list.find((x) => x.id === asked) || list.find((x) => x.id === wanted) || list[0];
+        const kind = kindOf(messages.at(-1)?.content);
+        if (kind === 'reason') think = true;
+        const chosen = specialist(list, kind);
         // The chosen model first, then one backup from each other provider.
         const backups = all.filter((p) => p !== chosen?.p).map((p) => list.find((x) => x.p === p)).filter(Boolean);
         const system = { role: 'system', content: SYSTEM + ' Today is ' + new Date().toDateString() + '.' };
         let last = '';
         for (const { p, m, id } of [chosen, ...backups].filter(Boolean).slice(0, 5)) {
           if (stop.signal.aborted) return;
-          const slow = new AbortController(), timer = setTimeout(() => slow.abort(), 30000); // time to start answering
+          const slow = new AbortController(), timer = setTimeout(() => slow.abort(), 10000); // time to start answering
           try {
             const ask = (effort) => fetch(p.base + '/chat/completions', { method: 'POST', signal: AbortSignal.any([stop.signal, slow.signal, AbortSignal.timeout(180000)]),
               headers: { 'content-type': 'application/json', authorization: 'Bearer ' + p.key },
@@ -111,4 +153,4 @@ function createAI({ env = process.env, model, keyOf, userOf }) {
     });
   };
 }
-module.exports = { createAI };
+module.exports = { createAI, kindOf, specialist };
