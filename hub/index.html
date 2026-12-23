@@ -819,6 +819,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:90px;pointe
 <link rel="stylesheet" href="/hub/frog-polish.css">
 <link rel="stylesheet" href="/hub/pond-max.css">
 <link rel="stylesheet" href="/hub/pond-ui.css">
+<link rel="stylesheet" href="/hub/pond-skin.css">
 <link rel="manifest" href="/hub/app.webmanifest">
 </head>
 <body class="home-active">
@@ -847,7 +848,6 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:90px;pointe
 })();
 </script>
 
-<video id="pondVideoBackground" autoplay muted loop playsinline preload="auto" poster="/hub/media/pond-bg.jpg" aria-hidden="true" tabindex="-1"><source src="/hub/media/ea400f8ae0.mp4" type="video/mp4"></video>
 
 <canvas id="stars"></canvas><div class="noise"></div>
 <canvas id="pondAtmos" aria-hidden="true"></canvas>
@@ -903,13 +903,15 @@ html::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(3,10,6
 <div class="karph-watermark" aria-hidden="true">Karph</div>
 <div class="app-shell">
   <header class="topbar" aria-label="Main navigation">
-    <button class="brand-mark" data-page="home" aria-label="Home" title="Home">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5.5 9v11h13V9M9.5 20v-6h5v6"/></svg>
-    </button>
-    <button class="nav-btn" data-page="games" aria-label="Games" title="Games"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9h10a4 4 0 0 1 3.8 5.2l-.7 2.2a2.4 2.4 0 0 1-3.9 1.1L14 15H10l-2.2 2.5a2.4 2.4 0 0 1-3.9-1.1l-.7-2.2A4 4 0 0 1 7 9Z"/><path d="M8 11.5v3M6.5 13h3M16 12h.01M18 14h.01"/></svg></button>
-    <button class="nav-btn" data-page="apps" aria-label="Apps" title="Apps"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg></button>
-    <button class="nav-btn" data-page="browser" aria-label="Kraphs Pond Browser" title="Kraphs Pond Browser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3Z"/></svg></button>
-    <a class="nav-btn" href="/cinema" aria-label="Cinema" title="Cinema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="m3 9 2.5-5 3.5 1.2L6.5 9M10 5.2 13.5 6.4 11 9M14.5 6.4 18 7.6 15.5 9"/></svg></a>
+    <button type="button" class="nav-btn brand-mark" data-page="home" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 10.5V21h6v-6h6v6h6V10.5z"/></svg></button>
+    <button type="button" class="nav-btn" data-page="games" aria-label="Games" title="Games"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M7 6h10a6 6 0 0 1 0 12H7A6 6 0 0 1 7 6zm0 3v2H5v2h2v2h2v-2h2v-2H9V9zm8.5 1a1.2 1.2 0 1 0 0 .01zm2.5 2.6a1.2 1.2 0 1 0 0 .01z"/></svg></button>
+    <button type="button" class="nav-btn" data-page="apps" aria-label="Apps" title="Apps"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></button>
+    <button type="button" class="nav-btn" data-page="browser" aria-label="Browser" title="Browser"><svg viewBox="0 0 24 24" aria-hidden="true" class="line"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></button>
+    <button type="button" class="nav-btn" data-go="cloud" aria-label="Cloud" title="Cloud"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 10.1 4.5 4.5 0 0 1 17.5 19z"/></svg></button>
+    <button type="button" class="nav-btn" data-go="https://soundcloud.com" aria-label="Music" title="Music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l11-2v13.5a3 3 0 1 1-2-2.83V7.4l-7 1.3V18.5a3 3 0 1 1-2-2.83z"/></svg></button>
+    <button type="button" class="nav-btn" data-go="ai" aria-label="AI" title="AI"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 5.5 4.5 9 10 10-5.500 1-9 4.500-10 10-1-5.500-4.500-9-10-10 5.500-1 9-4.500 10-10z"/></svg></button>
+    <button type="button" class="nav-btn" data-go="chat" aria-label="Chat" title="Chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 3a9 9 0 1 1-4.3 16.900L3 21l1.300-4.500A9 9 0 0 1 12 3zM8 9.5v2h8v-2zm0 4v2h5v-2z"/></svg></button>
+    <button type="button" class="nav-btn" data-go="settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M10 2h4l.5 2.600 1.700.7 2.200-1.500 2.800 2.800-1.500 2.200.7 1.700L23 11v4l-2.600.5-.7 1.700 1.500 2.200-2.800 2.800-2.200-1.500-1.700.7L14 24h-4l-.5-2.600-1.700-.7-2.200 1.500-2.800-2.800 1.500-2.200-.7-1.700L1 15v-4l2.600-.5.7-1.700-1.500-2.200 2.800-2.800 2.200 1.5 1.700-.7zM12 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" transform="translate(0 -1)"/></svg></button>
   </header>
 
   <main>
@@ -917,7 +919,7 @@ html::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(3,10,6
       <div class="hero">
         <h1><span>Karph's</span> Pond</h1><p class="hero-kicker">A quiet place to play</p>
         <div class="search-wrap">
-          <input class="search-input" id="homeSearch" type="search" placeholder="search games, or enter a website..." autocomplete="off" aria-label="Search games and apps">
+          <input class="search-input" id="homeSearch" type="search" placeholder="search the web, or enter a website..." autocomplete="off" aria-label="Search games and apps">
           <button class="search-submit" id="homeSearchGo" aria-label="Search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg></button>
         </div>
         <div class="hero-links"><a class="discord-cta" href="https://discord.gg/efEBsMZ6nT" target="_blank" rel="noopener">join the discord</a></div>
@@ -1262,7 +1264,8 @@ html::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(3,10,6
   $('#gameMore').addEventListener('click',()=>{visibleLimit+=84;renderGames($('#gameSearch').value);});
   $('#refreshCatalog').addEventListener('click',()=>{items=[];apps=[];duplicateIndex=new WeakMap();appDuplicateIndex=new WeakMap();masterCatalogLoaded=false;luminGlobalLoaded=false;luminGlobalLoading=false;visibleLimit=84;loadCatalogs();toast('refreshing game collections');});
   $('#appSearch').addEventListener('input',event=>renderApps(event.target.value));
-  function searchHome(){const q=$('#homeSearch').value.trim();if(!q){showPage('games');$('#gameSearch').focus();return;}const address=looksLikeUrl(q);if(address)return openInEngine(address);const lower=q.toLowerCase(),appMatch=apps.some(a=>a.name.toLowerCase().includes(lower)||sourceLabel(a.source).toLowerCase().includes(lower)),gameMatch=items.some(g=>matchesQuery(g,lower));if(!appMatch&&!gameMatch&&items.length)return openInEngine('https://duckduckgo.com/?q='+encodeURIComponent(q));if(appMatch&&!gameMatch){showPage('apps');$('#appSearch').value=q;renderApps(q);}else{showPage('games');$('#gameSearch').value=q;visibleLimit=84;renderGames(q);}}
+  // Home search always opens in the engine, inside the Pond: a web address opens, anything else is searched.
+  function searchHome(){const q=$('#homeSearch').value.trim();if(!q){showPage('games');$('#gameSearch').focus();return;}openInEngine(looksLikeUrl(q)||'https://duckduckgo.com/?q='+encodeURIComponent(q));}
   $('#homeSearchGo').addEventListener('click',searchHome);$('#homeSearch').addEventListener('keydown',event=>{if(event.key==='Enter')searchHome();});
 
   async function resolveRuntimeUrl(item){
@@ -1623,6 +1626,8 @@ html::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(3,10,6
   overlay.style.display='none';
 })();
 </script>
+<script src="/hub/pond-scene.js" defer></script>
+<script src="/hub/pond-skin.js" defer></script>
 <script src="/hub/frog-polish.js" defer></script>
 <script src="/hub/pond-max.js" defer></script>
 <script src="/hub/chat.js" defer></script>

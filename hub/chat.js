@@ -79,7 +79,41 @@ body.pc-app #pc .auth>*{width:min(400px,100%);align-self:center}body.pc-app #pc{
 #pc form[data-say] button{border-radius:999px;padding:8px 12px}
 #pc form[data-say] button:last-child{background:#4ade80;color:#04210f;padding:9px 20px}
 #pc .tray{background:#0f2018;border:1px solid #7dffb022;margin:0 18px;border-radius:18px}
-@media(max-width:620px){#pc nav{width:104px}#pc nav div::after{content:none}}`;
+@media(max-width:620px){#pc nav{width:104px}#pc nav div::after{content:none}}
+#pc{background:#14241c;border:0}
+#pc nav{width:232px;background:#0e1a14;border:0}
+#pc nav h4{margin:10px 8px 2px;font:700 11px system-ui;letter-spacing:.08em;color:#7f968a}
+#pc nav button{border-radius:5px;padding:7px 10px;color:#94ab9f}#pc nav button::before{content:'# ';color:#647a6f;font-size:19px}
+#pc nav button.on{background:#ffffff1a;box-shadow:none}
+#pc nav div::after{content:'Karph’s Pond'}#pc nav .me::after{content:none}
+#pc nav .me{margin:auto -10px -14px;padding:10px 12px;background:#0a130f;display:flex;align-items:center;gap:9px;font-weight:700;color:#eafff2}
+#pc .me i{flex:none;width:34px;height:34px;border-radius:50%;background:#3f9d63;display:grid;place-items:center;font-style:normal;position:relative}
+#pc .me i::after{content:'';position:absolute;right:-1px;bottom:-1px;width:9px;height:9px;border-radius:50%;background:#4ade80;border:2px solid #0a130f}
+#pc .me span{overflow:hidden;text-overflow:ellipsis}
+#pc .main{background:#16271f}
+#pc header{background:#16271f;border-bottom:1px solid #00000055;box-shadow:0 1px 4px #0005}
+#pc .av{border-radius:50%}#pc li:hover{background:#00000026}
+#pc li img{width:auto;max-width:min(380px,100%);max-height:280px;border-radius:8px;border:0}
+#pc form[data-say]{border-radius:10px;background:#22382c;border-color:transparent;padding:8px 10px}
+#pc form[data-say] button{border-radius:6px}
+#pc .tray{margin:0 18px;border-radius:10px;background:#0e1a14;box-shadow:0 12px 32px #0009}
+#pc .tray.giphy{display:flex;flex-direction:column;height:min(440px,52vh);max-height:none;overflow:hidden}
+#pc .tray .q{flex:none}
+#pc .tray .chips{display:flex;flex:none;gap:6px;overflow-x:auto;padding:8px 0}
+#pc .tray .chips button{flex:none;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:#ffffff14}
+#pc .tray .hits{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-auto-rows:120px;align-content:start;gap:6px;flex:1;min-height:0;overflow-y:auto;padding:0}
+#pc .tray .hits button{padding:0;height:120px;overflow:hidden}
+#pc .tray .hits button>div{height:100%}#pc .tray .hits img{width:100%;height:100%;max-height:none;object-fit:cover;margin:0}
+#pc .members{width:200px;flex:none;overflow-y:auto;padding:12px 10px;background:#0e1a14d9}
+#pc .members h4{margin:4px 6px 8px;font:700 11px system-ui;letter-spacing:.08em;color:#7f968a}
+#pc .members div{display:flex;align-items:center;gap:9px;padding:5px 6px;border-radius:6px;font-weight:600;overflow:hidden;white-space:nowrap}
+#pc .members i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;color:#fff}
+body:not(.pc-app) #pc .members{display:none}@media(max-width:899px){#pc .members{display:none}}
+body.pc-app #pc{background:#07140f66}body.pc-app #pc nav{background:#08140ee0}body.pc-app #pc .main{background:#0c1a13b8}body.pc-app #pc header{background:#0c1a13cc}
+#pc .tray p{flex:none;padding-top:4px}
+body.pc-app #pc{background:#14241cd9}body.pc-app #pc .main{background:#16271fc4}#pc .auth{background:radial-gradient(circle at 50% 0,#2f5c4199,transparent 65%)}
+@media(max-width:620px){#pc nav{width:104px;padding-inline:6px!important}#pc nav button{font-size:13px;padding:7px 4px;white-space:nowrap}#pc nav button::before{font-size:14px}#pc nav .me{margin-inline:-6px}#pc .me span,#pc nav h4{display:none}#pc nav div::after{content:none}
+#pc form[data-say]{margin-inline:8px;gap:0;padding-inline:4px}#pc form[data-say] button{padding:7px 6px}#pc form[data-say] button:last-child{padding:8px 11px}#pc .tray{margin-inline:8px}}`;
 
   const button = document.createElement('button');
   button.id = 'pc-btn'; button.type = 'button'; button.textContent = 'Chat';
@@ -96,7 +130,7 @@ body.pc-app #pc .auth>*{width:min(400px,100%);align-self:center}body.pc-app #pc{
 <p data-warn>Use a password you don't use anywhere else.</p><button class="go"></button></form>
 <ol aria-live="polite"></ol><div class="tray" hidden></div>
 <form data-say><button type="button" data-tray="gif">GIF</button><button type="button" data-tray="sticker">Sticker</button><input name="text" maxlength="300" placeholder="Message #general" autocomplete="off" aria-label="Message"><button type="button" data-tray="emoji" aria-label="Emoji">🙂</button><button>Send</button></form>
-<small role="status"></small></div>`;
+<small role="status"></small></div><aside class="members" aria-label="Online"></aside>`;
 
   const $ = (q) => panel.querySelector(q);
   const list = $('ol'), auth = $('[data-auth]'), form = $('[data-say]'), tray = $('.tray'), note = $('small'), out = $('[data-out]');
@@ -108,7 +142,7 @@ body.pc-app #pc .auth>*{width:min(400px,100%);align-self:center}body.pc-app #pc{
   };
   CH.forEach((n, i) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.textContent = '# ' + n; b.className = i ? '' : 'on';
+    b.type = 'button'; b.textContent = n; b.className = i ? '' : 'on';
     b.onclick = () => {
       ch = i; $('[data-title]').textContent = n; form.elements.text.placeholder = `Message #${n}`;
       for (const x of $('nav').querySelectorAll('button')) x.classList.toggle('on', x === b);
@@ -116,6 +150,11 @@ body.pc-app #pc .auth>*{width:min(400px,100%);align-self:center}body.pc-app #pc{
     };
     $('nav').append(b);
   });
+  const label = document.createElement('h4');
+  label.textContent = 'TEXT CHANNELS'; $('nav div').after(label);
+  const me = document.createElement('div');
+  me.className = 'me'; me.hidden = true; me.append(document.createElement('i'), document.createElement('span'));
+  $('nav').append(me);
   const setMode = (m) => {
     mode = m; note.textContent = '';
     for (const b of panel.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === m));
@@ -124,6 +163,8 @@ body.pc-app #pc .auth>*{width:min(400px,100%);align-self:center}body.pc-app #pc{
     auth.elements.password.autocomplete = m === 'login' ? 'current-password' : 'new-password';
   };
   const signed = (name) => {
+    $('.members').hidden = true;
+    me.hidden = !name; me.firstChild.textContent = name ? name[0].toUpperCase() : ''; me.lastChild.textContent = name || '';
     user = name; auth.hidden = !!name; list.hidden = form.hidden = out.hidden = !name; tray.hidden = true;
     if (name) list.scrollTop = list.scrollHeight;
   };
@@ -179,6 +220,13 @@ body.pc-app #pc .auth>*{width:min(400px,100%);align-self:center}body.pc-app #pc{
       if (!res.ok) throw new Error();
       const data = await res.json();
       key = data.giphy || '';
+      const members = $('.members'), names = user ? data.online || [] : [];
+      members.hidden = !names.length;
+      members.replaceChildren(Object.assign(document.createElement('h4'), { textContent: `ONLINE — ${names.length}` }), ...names.map((n) => {
+        const row = document.createElement('div'), av = document.createElement('i');
+        av.textContent = n[0].toUpperCase(); av.style.background = `hsl(${[...n].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7)} 45% 45%)`;
+        row.append(av, n); return row;
+      }));
       const fresh = data.boot !== boot;
       if (fresh) { boot = data.boot; last = 0; all = []; }
       const bottom = list.scrollHeight - list.scrollTop - list.clientHeight < 60;
@@ -214,28 +262,48 @@ body.pc-app #pc .auth>*{width:min(400px,100%);align-self:center}body.pc-app #pc{
       tray.append(b);
     }
   }
-  async function search(q) {
+  // GIF picker: search or tap a topic, then keep scrolling to load more.
+  let term = '', offset = 0, loading = false, ended = false, round = 0;
+  async function more() {
     const grid = tray.querySelector('.hits');
+    if (!grid || loading || ended) return;
+    loading = true;
+    const mine = round;
     try {
-      const u = `https://api.giphy.com/v1/gifs/${q ? 'search' : 'trending'}?api_key=${encodeURIComponent(key)}&limit=18&rating=g&q=${encodeURIComponent(q)}`;
+      const u = `https://api.giphy.com/v1/gifs/${term ? 'search' : 'trending'}?api_key=${encodeURIComponent(key)}&limit=30&offset=${offset}&rating=g&q=${encodeURIComponent(term)}`;
       const res = await fetch(u, { referrerPolicy: 'no-referrer' });
       if (!res.ok) throw new Error();
       const { data } = await res.json();
-      grid.textContent = '';
+      if (mine !== round) return;
+      offset += data.length; ended = data.length < 30;
       for (const d of data) {
         const b = document.createElement('button');
         b.type = 'button'; b.setAttribute('aria-label', d.title || 'GIF');
         b.append(content(`:giphy_${d.id}:`)); b.onclick = () => say(`:giphy_${d.id}:`);
         grid.append(b);
       }
-    } catch { note.textContent = 'GIF search is unavailable right now.'; }
+    } catch { if (mine === round) note.textContent = 'GIF search is unavailable right now.'; }
+    if (mine === round) loading = false;
+  }
+  function search(q) {
+    const grid = tray.querySelector('.hits');
+    if (!grid) return;
+    term = q; offset = 0; loading = ended = false; round++; grid.textContent = ''; grid.scrollTop = 0;
+    more();
   }
   function gifSearch() {
-    const input = document.createElement('input'), grid = document.createElement('div'), by = document.createElement('p');
-    input.placeholder = 'Search GIPHY'; input.className = 'q'; grid.className = 'hits'; by.textContent = 'Powered by GIPHY';
+    const input = document.createElement('input'), chips = document.createElement('div'), grid = document.createElement('div'), by = document.createElement('p');
+    input.placeholder = 'Search GIPHY'; input.className = 'q'; chips.className = 'chips'; grid.className = 'hits'; by.textContent = 'Powered by GIPHY';
     let wait;
-    input.oninput = () => { clearTimeout(wait); wait = setTimeout(() => search(input.value.trim()), 600); };
-    tray.append(input, grid, by); search('');
+    input.oninput = () => { clearTimeout(wait); wait = setTimeout(() => search(input.value.trim()), 500); };
+    for (const word of ['trending', 'frog', 'lol', 'hi', 'gg', 'dance', 'cat', 'wow', 'sad', 'love', 'party', 'bye']) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = word;
+      b.onclick = () => { clearTimeout(wait); input.value = word === 'trending' ? '' : word; search(input.value); };
+      chips.append(b);
+    }
+    grid.onscroll = () => { if (grid.scrollHeight - grid.scrollTop - grid.clientHeight < 300) more(); };
+    tray.append(input, chips, grid, by); search('');
   }
   const toggle = (open) => {
     panel.hidden = !open; button.hidden = open;
@@ -263,20 +331,8 @@ body.pc-app #pc .auth>*{width:min(400px,100%);align-self:center}body.pc-app #pc{
   document.body.append(back);
   setMode('login'); signed('');
 
-  // Chat is its own app at /?chat. The menu's Browser button is replaced by a Chat button.
+  // Chat is its own app at /?chat. The rail's Chat button opens it.
   const inChat = new URLSearchParams(location.search).has('chat');
-  function sidebar() {
-    for (const old of document.querySelectorAll('[data-page="browser"]')) {
-      old.style.display = 'none';
-      const make = (label, icon, run) => {
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = old.className; b.title = label; b.setAttribute('aria-label', label);
-        b.innerHTML = `<span style="font-size:19px">${icon}</span>` + (old.classList.contains('dock-item') ? `<span>${label}</span>` : '');
-        b.onclick = run; old.before(b);
-      };
-      make('Chat', '💬', () => { location.href = '/?chat'; });
-    }
-  }
   document.head.append(style);
   document.body.append(panel, button);
   if (inChat) {
@@ -288,6 +344,5 @@ body.pc-app #pc .auth>*{width:min(400px,100%);align-self:center}body.pc-app #pc{
     $('[data-close]').onclick = () => { location.href = '/'; };
   } else {
     button.hidden = true;
-    sidebar();
   }
 })();

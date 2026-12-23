@@ -1,0 +1,33 @@
+/* Slim left rail, centred home, compact tiles */
+.bottom-bar,.bottom-hover-zone,.top-hover-zone,.karph-watermark{display:none!important}
+.topbar{position:fixed!important;left:8px!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translateY(-50%)!important;width:48px!important;height:auto!important;display:flex!important;flex-direction:column!important;gap:6px!important;padding:8px 5px!important;border-radius:16px!important;background:#07140fd9!important;border:1px solid #ffffff14!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;z-index:850!important}
+.topbar>*{width:36px!important;height:36px!important;min-width:0!important;display:grid!important;place-items:center!important;padding:0!important;border-radius:10px!important;cursor:pointer;color:#b9cfc4;background:none;border:0;font-size:17px}
+.topbar>*:hover,.topbar>.active{background:#4ade8026!important;color:#fff}
+.topbar svg{width:19px!important;height:19px!important}
+body:has(#page-browser.active) .topbar{display:none!important}
+#page-home .hero h1{font:800 clamp(52px,8vw,84px)/1 Inter,system-ui,sans-serif!important;letter-spacing:-.04em}
+#page-home .hero h1 span{font-style:normal!important}
+.hero-kicker{display:none!important}
+#page-home .hero{display:flex;flex-direction:column;align-items:center}
+#page-home .hero h1{order:0}#page-home .search-wrap{order:1;width:min(440px,86vw)!important;margin-top:22px}#pond-pills{order:2}#page-home .hero-links{order:3}#page-home .privacy{order:4}
+#page-home .search-input{height:46px!important;border-radius:14px!important}
+#pond-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0}
+#pond-pills button{padding:7px 14px;border-radius:10px;border:1px solid #ffffff1c;background:#07140fcc;color:#d6e8de;font:600 13px system-ui;cursor:pointer}
+#pond-pills button:hover{background:#1d4a34}
+.page-heading{display:block!important;text-align:center}.page-heading h2{font:800 40px Inter,system-ui,sans-serif!important}
+#page-apps .page-search{display:block;width:min(560px,100%)!important;margin:0 auto 20px!important;border-radius:12px!important}
+.apps-grid{max-width:780px;margin:0 auto;grid-template-columns:repeat(auto-fill,minmax(132px,1fr))!important;gap:10px!important}
+.apps-grid>*{aspect-ratio:16/11!important;min-height:0!important;height:auto!important;border-radius:12px!important}
+#pond-themes{position:fixed;inset:0;z-index:9700;display:grid;place-items:center;background:#000a}#pond-themes[hidden]{display:none}
+#pond-themes div{width:min(460px,92vw);padding:18px;border-radius:18px;background:#0c1a14;border:1px solid #ffffff1c;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#pond-themes h3{grid-column:1/-1;margin:0;color:#eafff2;font:700 18px system-ui}
+#pond-themes button{height:74px;border-radius:12px;border:2px solid #ffffff1c;color:#fff;font:700 14px system-ui;cursor:pointer}
+#pond-themes button[aria-pressed=true]{border-color:#4ade80}
+html body footer.bottom-bar{display:none!important}
+body.pc-app .app-shell,body.pc-app .topbar,body.pc-app .toast,body.pc-app #pm-top{display:none!important}
+.page-heading p{text-align:center;width:100%}.page-heading::after,.page-heading::before,.page-heading h2::after{display:none!important}
+.topbar svg{fill:currentColor!important;stroke:none!important}
+.topbar svg.line{fill:none!important;stroke:currentColor!important;stroke-width:2!important}
+@media(max-height:520px){.topbar>*{height:30px!important}.topbar{gap:2px!important}}
+#pond-themes div{max-height:90vh;overflow-y:auto}#pond-themes button{text-shadow:0 1px 6px #000}
+#pond-themes div{width:min(640px,94vw);grid-template-columns:repeat(3,1fr)}@media(max-width:560px){#pond-themes div{grid-template-columns:1fr 1fr}}

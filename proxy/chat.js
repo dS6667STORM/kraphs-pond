@@ -11,6 +11,7 @@ function createChat({ adminKey = '', keyOf, userOf, isBad }) {
   const limiter = createLimiter({ perSecond: 0.5, burst: 4 });
   const boot = Date.now().toString(36);
   let next = 1;
+  const seen = new Map(); // signed-in names with the chat open, and when last heard from
   const send = (res, status, data) => {
     res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
     res.end(JSON.stringify(data));
@@ -27,7 +28,10 @@ function createChat({ adminKey = '', keyOf, userOf, isBad }) {
     if (req.headers['x-pond-chat'] !== '1') return send(res, 403, { error: 'Not allowed.' });
     if (req.method === 'GET') {
       const after = url.searchParams.get('boot') === boot ? Number(url.searchParams.get('after')) || 0 : 0;
-      return send(res, 200, { boot, messages: messages.filter((m) => m.id > after), giphy: process.env.GIPHY_KEY || '' });
+      const now = Date.now(), who = userOf(req);
+      if (who) seen.set(who, now);
+      for (const [n, at] of seen) if (now - at > 40000) seen.delete(n);
+      return send(res, 200, { online: who ? [...seen.keys()].sort() : [], boot, messages: messages.filter((m) => m.id > after), giphy: process.env.GIPHY_KEY || '' });
     }
     if (req.method === 'DELETE') {
       if (!sameKey(req.headers['x-chat-admin'])) return send(res, 403, { error: 'Not allowed.' });
