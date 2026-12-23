@@ -25,7 +25,7 @@
   }
   function wallpaper() {
     tint();
-    cv.style.background = PICS[theme] ? `linear-gradient(#0002,#0004),url(/hub/media/${PICS[theme]}) center/cover` : '';
+    cv.style.background = PICS[theme] ? `url(/hub/media/${PICS[theme]}) center/contain no-repeat,linear-gradient(#0009,#0009),url(/hub/media/${PICS[theme]}) center/cover` : '';
     video?.remove(); video = null;
     if (theme !== 'original' || still) return;
     video = Object.assign(document.createElement('video'), { muted: true, loop: true, autoplay: true, playsInline: true, src: '/hub/media/ea400f8ae0.mp4' });
