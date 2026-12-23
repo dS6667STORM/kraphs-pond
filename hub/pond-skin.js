@@ -2,15 +2,13 @@
 (() => {
   'use strict';
   document.querySelector('.bottom-bar')?.style.setProperty('display', 'none', 'important'); // the rail replaces it
-  // Your own AI: put its address here. A page on this site starts with '/', such as '/ai'.
-  const AI_ADDRESS = 'https://duck.ai';
   const rail = document.querySelector('.topbar');
   if (!rail) return;
   const el = (tag, props) => Object.assign(document.createElement(tag), props);
   const box = el('div', { id: 'pond-themes', hidden: true }), inner = el('div', {});
   inner.append(el('h3', { textContent: 'Themes' }));
   const THEMES = { forest: ['Forest', 'themes/forest.jpg'], lake: ['Misty lake', 'themes/lake.jpg'], original: ['Original Pond', 'pond-bg.jpg'], frogs: ['Hopping frogs', '#061a22,#0f5a4c'],
-    pikachu: ['Pikachu', 'themes/pikachu.jpg'], charizard: ['Charizard', 'themes/charizard.jpg'], spider: ['Spider', 'themes/spider.jpg'], dunes: ['Dunes', 'themes/dunes.jpg'], redsun: ['Red sun', 'themes/redsun.jpg'], chrome: ['Chrome', 'themes/chrome.jpg'], santa: ['Holiday chrome', 'themes/santa.jpg'], koi: ['Koi pond', 'themes/koi.jpg'], sunset: ['Sunset', '#3a1c46,#c9664a'], night: ['Midnight', '#04060f,#1c2a55'] };
+    pikachu: ['Pikachu', 'themes/pikachu.jpg'], charizard: ['Charizard', 'themes/charizard.jpg'], spider: ['Spider', 'themes/spider.jpg'], dunes: ['Dunes', 'themes/dunes.jpg'], redsun: ['Red sun', 'themes/redsun.jpg'], chrome: ['Chrome', 'themes/chrome.jpg'], santa: ['Holiday chrome', 'themes/santa.jpg'], koi: ['Koi pond', 'themes/koi.jpg'], eyeflame: ['Demon eye', 'themes/eyeflame.jpg'], hunter: ['Shadow hunter', 'themes/hunter.jpg'], comet: ['Comet sky', 'themes/comet.jpg'], instinct: ['Ultra Instinct', 'themes/instinct.jpg'], island: ['Blue island', 'themes/island.jpg'], neongoku: ['Neon Goku', 'themes/neongoku.jpg'], bleach: ['Bleach', 'themes/bleach.jpg'], rooftop: ['Rooftop sunset', 'themes/rooftop.jpg'], flame: ['Flame blades', 'themes/flame.jpg'], sukuna: ['Sukuna', 'themes/sukuna.jpg'], kaneki: ['Kaneki', 'themes/kaneki.jpg'], tanjiro: ['Tanjiro', 'themes/tanjiro.jpg'], levi: ['Levi', 'themes/levi.jpg'], wall: ['Titan wall', 'themes/wall.jpg'], titan: ['Attack Titan', 'themes/titan.jpg'], scouts: ['Forest scouts', 'themes/scouts.jpg'], fireflies: ['Fireflies', 'themes/fireflies.jpg'], lilysunset: ['Lily sunset', 'themes/lilysunset.jpg'], moonpond: ['Moon pond', 'themes/moonpond.jpg'], rainforest: ['Rainy forest', 'themes/rainforest.jpg'], sunset: ['Sunset', '#3a1c46,#c9664a'], night: ['Midnight', '#04060f,#1c2a55'] };
   const mark = () => { for (const b of inner.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.theme === window.pondTheme.get())); };
   for (const [id, [name, colors]] of Object.entries(THEMES)) {
     const b = el('button', { type: 'button', textContent: name });
@@ -35,7 +33,7 @@
     const find = document.getElementById('appSearch');
     find.value = 'cloud'; find.dispatchEvent(new Event('input'));
   };
-  const ai = () => { if (AI_ADDRESS.startsWith('/')) location.href = AI_ADDRESS; else open(AI_ADDRESS); };
+  const ai = () => window.pondAI?.();
   const actions = { cloud, chat, settings, ai };
   for (const b of rail.querySelectorAll('[data-go]')) b.onclick = () => (actions[b.dataset.go] || (() => open(b.dataset.go)))();
 

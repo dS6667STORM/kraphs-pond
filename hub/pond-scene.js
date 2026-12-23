@@ -7,7 +7,7 @@
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rnd = (a, b) => a + Math.random() * (b - a);
   const SKY = { frogs: ['#061a22', '#0a3a34', '#06241c'], sunset: ['#2b1846', '#8a3f5c', '#1c1426'], night: ['#03050d', '#0d1838', '#050914'] };
-  const PICS = { forest: 'themes/forest.jpg', lake: 'themes/lake.jpg', original: 'pond-bg.jpg', pikachu: 'themes/pikachu.jpg', charizard: 'themes/charizard.jpg', spider: 'themes/spider.jpg', dunes: 'themes/dunes.jpg', redsun: 'themes/redsun.jpg', chrome: 'themes/chrome.jpg', santa: 'themes/santa.jpg', koi: 'themes/koi.jpg' };
+  const PICS = { forest: 'themes/forest.jpg', lake: 'themes/lake.jpg', original: 'pond-bg.jpg', pikachu: 'themes/pikachu.jpg', charizard: 'themes/charizard.jpg', spider: 'themes/spider.jpg', dunes: 'themes/dunes.jpg', redsun: 'themes/redsun.jpg', chrome: 'themes/chrome.jpg', santa: 'themes/santa.jpg', koi: 'themes/koi.jpg', eyeflame: 'themes/eyeflame.jpg', hunter: 'themes/hunter.jpg', comet: 'themes/comet.jpg', instinct: 'themes/instinct.jpg', island: 'themes/island.jpg', neongoku: 'themes/neongoku.jpg', bleach: 'themes/bleach.jpg', rooftop: 'themes/rooftop.jpg', flame: 'themes/flame.jpg', sukuna: 'themes/sukuna.jpg', kaneki: 'themes/kaneki.jpg', tanjiro: 'themes/tanjiro.jpg', levi: 'themes/levi.jpg', wall: 'themes/wall.jpg', titan: 'themes/titan.jpg', scouts: 'themes/scouts.jpg', fireflies: 'themes/fireflies.jpg', lilysunset: 'themes/lilysunset.jpg', moonpond: 'themes/moonpond.jpg', rainforest: 'themes/rainforest.jpg' };
   let theme = 'forest', video = null;
   try { theme = localStorage.getItem('pond-theme') || theme; } catch {}
   if (theme === 'pond') theme = 'frogs';
