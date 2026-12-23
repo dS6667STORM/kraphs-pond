@@ -16,12 +16,16 @@
   const ACCENT = {"w0": "#ad88d2", "w1": "#775bff", "w2": "#80a1da", "w3": "#73c0e7", "w4": "#888ed2", "w5": "#f3ca66", "w6": "#fd5d8e", "w7": "#d2af88", "w8": "#5b5bff", "w9": "#8888d2", "w10": "#6d98ed", "w11": "#d29a88", "w12": "#e3d877", "w13": "#d2be88", "w14": "#e0937a", "w15": "#889ed2", "w16": "#eb6f71", "w17": "#88a5d2", "w18": "#88d2b3", "rooftop": "#78c1e2", "tanjiro": "#88bcd2", "kaneki": "#88a2d2", "fireflies": "#7ccede", "flame": "#e39b76", "redsun": "#e28378", "bleach": "#70b4ea", "lake": "#88bbd2", "forest": "#b5d288", "eyeflame": "#5ebffb", "moonpond": "#8092da", "dunes": "#5ba0ff", "lilysunset": "#e29778", "titan": "#88c7d2", "santa": "#ff5b5c", "levi": "#d2b388", "rainforest": "#85d5c6", "chrome": "#adadad", "scouts": "#d2b888", "island": "#688cf2", "hunter": "#88add2", "neongoku": "#d288d2", "sukuna": "#f06a6e", "charizard": "#d98481", "koi": "#d2bf88", "pikachu": "#fba95f", "comet": "#d49686", "instinct": "#7888e2", "wall": "#d288b2", "spider": "#da8088"};
   function tint() {
     const a = ACCENT[theme] || '#8fe07a', r = document.documentElement.style;
+    // Tint the whole interface to match the wallpaper.
+    const rgb = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+    const mix = (k, o = 1) => `rgba(${rgb.map((v) => Math.round(v * k)).join(',')},${o})`;
+    for (const [key, val] of [['--bg', mix(.08)], ['--panel', mix(.16, .86)], ['--panel-2', mix(.22, .76)], ['--line', mix(1, .26)], ['--accent-soft', mix(1, .16)]]) r.setProperty(key, val);
     r.setProperty('--accent', a); r.setProperty('--accent-soft', a + '26');
     try { localStorage.setItem('pond-accent', a); } catch {}
   }
   function wallpaper() {
     tint();
-    cv.style.background = PICS[theme] ? `linear-gradient(#0006,#0008),url(/hub/media/${PICS[theme]}) center/cover` : '';
+    cv.style.background = PICS[theme] ? `linear-gradient(#0002,#0004),url(/hub/media/${PICS[theme]}) center/cover` : '';
     video?.remove(); video = null;
     if (theme !== 'original' || still) return;
     video = Object.assign(document.createElement('video'), { muted: true, loop: true, autoplay: true, playsInline: true, src: '/hub/media/ea400f8ae0.mp4' });
