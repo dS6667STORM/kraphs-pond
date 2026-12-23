@@ -2210,12 +2210,13 @@ function hubRoute(req, res, url) {
   return false;
 }
 
-let chat = null, accounts = null;
+let chat = null, accounts = null, ai = null;
 if (HUB_ON && process.env.CHAT !== '0') {
   const keyOf = (req) => limitKey(clientIp(req));
   const isBad = require('./proxy/wordfilter').createFilter(process.env.CHAT_BLOCK_WORDS);
   accounts = require('./proxy/accounts').createAccounts({ file: process.env.USERS_FILE || path.join(__dirname, 'data', 'users.json'), keyOf, isBad });
   chat = require('./proxy/chat').createChat({ adminKey: process.env.CHAT_ADMIN_KEY, keyOf, userOf: accounts.userOf, isBad });
+  ai = require('./proxy/ai').createAI({ key: process.env.GEMINI_KEY, model: process.env.AI_MODEL || undefined, keyOf, userOf: accounts.userOf });
 }
 
 function handle(req, res) {
@@ -2236,6 +2237,7 @@ function handle(req, res) {
     return redirect(res, split.engineOrigin + url);
   }
   if (chat && url.split('?')[0] === '/hub/chat') return chat(req, res);
+  if (ai && url.split('?')[0] === '/hub/ai') return ai(req, res);
   if (accounts && url.split('?')[0] === '/hub/account') return accounts.handle(req, res);
   if (hubRoute(req, res, url)) return;
   if (gate(req, res, url)) return;
