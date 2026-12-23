@@ -2216,7 +2216,7 @@ if (HUB_ON && process.env.CHAT !== '0') {
   const isBad = require('./proxy/wordfilter').createFilter(process.env.CHAT_BLOCK_WORDS);
   accounts = require('./proxy/accounts').createAccounts({ file: process.env.USERS_FILE || path.join(__dirname, 'data', 'users.json'), keyOf, isBad });
   chat = require('./proxy/chat').createChat({ adminKey: process.env.CHAT_ADMIN_KEY, keyOf, userOf: accounts.userOf, isBad });
-  ai = require('./proxy/ai').createAI({ key: process.env.GEMINI_KEY, model: process.env.AI_MODEL || undefined, keyOf, userOf: accounts.userOf });
+  ai = require('./proxy/ai').createAI({ model: process.env.AI_MODEL || undefined, keyOf, userOf: accounts.userOf });
 }
 
 function handle(req, res) {
