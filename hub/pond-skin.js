@@ -2,8 +2,6 @@
 (() => {
   'use strict';
   document.querySelector('.bottom-bar')?.style.setProperty('display', 'none', 'important'); // the rail replaces it
-  // Your own AI: put its address here. A page on this site starts with '/', such as '/ai'.
-  const AI_ADDRESS = 'https://duck.ai';
   const rail = document.querySelector('.topbar');
   if (!rail) return;
   const el = (tag, props) => Object.assign(document.createElement(tag), props);
@@ -35,7 +33,7 @@
     const find = document.getElementById('appSearch');
     find.value = 'cloud'; find.dispatchEvent(new Event('input'));
   };
-  const ai = () => { if (AI_ADDRESS.startsWith('/')) location.href = AI_ADDRESS; else open(AI_ADDRESS); };
+  const ai = () => window.pondAI?.();
   const actions = { cloud, chat, settings, ai };
   for (const b of rail.querySelectorAll('[data-go]')) b.onclick = () => (actions[b.dataset.go] || (() => open(b.dataset.go)))();
 
