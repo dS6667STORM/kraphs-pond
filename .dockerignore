@@ -8,3 +8,5 @@ DEPLOY.md
 .github
 cloudflare
 data/users.json
+
+data/chat.json

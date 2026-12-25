@@ -39,7 +39,7 @@ function createAccounts({ file, keyOf, isBad }) {
       const salt = crypto.randomBytes(16).toString('hex');
       const hash = (await scrypt(password, salt, 32)).toString('hex');
       if (users[id]) return send(req, res, 409, { error: 'That username is taken.' });
-      users[id] = { name, salt, hash };
+      users[id] = { name, salt, hash, since: Date.now() };
       save();
     } else {
       const u = users[id];
@@ -64,6 +64,7 @@ function createAccounts({ file, keyOf, isBad }) {
       act(req, res, d).catch((e) => { console.error('[accounts]', e.message); send(req, res, 500, { error: 'Something went wrong.' }); });
     });
   }
-  return { handle, userOf };
+  const sinceOf = (name) => users[String(name).toLowerCase()]?.since || 0;
+  return { handle, userOf, sinceOf };
 }
 module.exports = { createAccounts };

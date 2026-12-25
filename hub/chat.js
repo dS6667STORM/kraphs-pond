@@ -159,6 +159,7 @@ body.pc-app #pc{background:#14241cd9}body.pc-app #pc .main{background:#16271fc4}
   label.textContent = 'TEXT CHANNELS'; $('nav div').after(label);
   const me = document.createElement('div');
   me.className = 'me'; me.hidden = true; me.append(document.createElement('i'), document.createElement('span'));
+  me.style.cursor = 'pointer'; me.title = 'Your profile'; me.onclick = () => window.pondProfile?.();
   $('nav').append(me);
   const setMode = (m) => {
     mode = m; note.textContent = '';
@@ -209,11 +210,20 @@ body.pc-app #pc{background:#14241cd9}body.pc-app #pc .main{background:#16271fc4}
       const who = document.createElement('b'), when = document.createElement('time');
       const hue = [...m.name].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 360, 7);
       av.className = 'av'; av.style.background = `hsl(${hue} 45% 45%)`; av.textContent = m.name[0].toUpperCase();
-      who.textContent = m.name; who.style.color = `hsl(${hue} 70% 72%)`;
+      av.style.position = 'relative'; const d = window.pondDeco?.(window.pondDecos?.[m.name]); if (d) av.append(d);
+      who.textContent = m.name; who.style.cursor = 'pointer'; who.onmouseenter = () => { who.title = window.pondBios?.[m.name] || 'No bio yet'; }; who.onclick = () => window.pondProfile?.(m.name); who.style.color = `hsl(${hue} 70% 72%)`;
       when.textContent = at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
       head.append(who, when); li.append(av, head);
     }
-    li.append(content(m.text)); list.append(li); prev = m;
+    const day = new Date(m.at).toDateString();
+    if (list.dataset.day !== day || !list.querySelector('.v3-day')) {
+      list.dataset.day = day;
+      list.append(Object.assign(document.createElement('li'), { className: 'v3-day', textContent: at.toLocaleDateString([], { month: 'long', day: 'numeric', year: 'numeric' }) }));
+    }
+    const reply = Object.assign(document.createElement('button'), { type: 'button', className: 'v3-reply', textContent: '↩ Reply' });
+    reply.onclick = () => { const i = form.elements.text; i.value = `@${m.name} ${i.value}`.slice(0, 300); i.focus(); };
+    if (Date.now() - m.at < 5000) li.classList.add('v3-new');
+    li.append(content(m.text), reply); list.append(li); prev = m;
   }
 
   async function refresh() {
@@ -225,12 +235,13 @@ body.pc-app #pc{background:#14241cd9}body.pc-app #pc .main{background:#16271fc4}
       if (!res.ok) throw new Error();
       const data = await res.json();
       key = data.giphy || '';
+      window.pondBios = data.bios || {}; window.pondDecos = data.decos;
       const members = $('.members'), names = user ? data.online || [] : [];
       members.hidden = !names.length;
       members.replaceChildren(Object.assign(document.createElement('h4'), { textContent: `ONLINE — ${names.length}` }), ...names.map((n) => {
         const row = document.createElement('div'), av = document.createElement('i');
         av.textContent = n[0].toUpperCase(); av.style.background = `hsl(${[...n].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7)} 45% 45%)`;
-        row.append(av, n); return row;
+        row.append(av, n); row.style.cursor = 'pointer'; row.onclick = () => window.pondProfile?.(n); return row;
       }));
       const fresh = data.boot !== boot;
       if (fresh) { boot = data.boot; last = 0; all = []; }

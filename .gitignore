@@ -9,3 +9,5 @@ dist/
 .env
 data/users.json
 data/users.json.tmp
+
+data/chat.json

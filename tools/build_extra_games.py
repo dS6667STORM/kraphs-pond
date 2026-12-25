@@ -11,7 +11,7 @@ src = sys.argv[1]
 out = sys.argv[2] if len(sys.argv) > 2 else 'hub/games-extra.json'
 csv.field_size_limit(10**8)
 sources, sidx, rows, seen = [], {}, [], set()
-dropped = {'cloud': 0, 'nonhttp': 0, 'dup': 0, 'noname': 0}
+dropped = {'cloud': 0, 'nonhttp': 0, 'dup': 0, 'noname': 0, 'ads': 0}
 with open(src, encoding='utf-8', newline='') as f:
     for r in csv.DictReader(f):
         name = re.sub(r'\s+', ' ', (r.get('name') or '')).strip()
@@ -20,6 +20,8 @@ with open(src, encoding='utf-8', newline='') as f:
         if not name: dropped['noname'] += 1; continue
         if not re.match(r'^https?://', url): dropped['nonhttp'] += 1; continue
         if kind == 'cloud': dropped['cloud'] += 1; continue
+        if re.search('gamemonetize|gamedistribution', url, re.I): dropped['ads'] += 1; continue
+        if re.search('gamemonetize|gamedistribution', r.get('thumb') or '', re.I): r['thumb'] = ''
         if url in seen: dropped['dup'] += 1; continue
         seen.add(url)
         label = (r.get('source') or 'Other').strip() or 'Other'

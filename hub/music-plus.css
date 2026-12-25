@@ -1,0 +1,21 @@
+html body{background:linear-gradient(#08170fde,#08170ff7),url(/hub/media/walls/moon.jpg) center/cover fixed!important}
+body .page-container{max-width:1360px!important;padding:24px 28px 170px!important}
+body .header-section{display:flex;flex-wrap:wrap;gap:16px;align-items:center;border:0!important;margin-bottom:8px!important}
+body h1{font-size:2rem!important;margin:0 auto 0 0!important}
+body .search-container{flex:1 1 280px;max-width:520px;display:flex;gap:8px}
+body .search-input{flex:1;width:100%!important;padding:14px 20px!important;font-size:1rem!important}
+body .tab-row{position:sticky;top:0;z-index:5;background:#0a1b12;padding:10px!important;border:1px solid #285039!important;border-radius:99px;width:max-content;max-width:100%}
+body .shelf-section{margin:30px 0!important}
+body .shelf-title{border:0!important;padding:0!important;font-size:1.5rem!important;margin-bottom:14px!important}
+body .shelf-row{gap:18px!important;padding:6px 4px 14px!important;scroll-snap-type:x proximity}
+body .card-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px!important}
+body .media-card{scroll-snap-align:start;background:#12291c;border:1px solid #285039;border-radius:18px;padding:10px!important}
+body .media-card:hover{background:#1a3a28;border-color:#9bdc4a;transform:translateY(-3px)!important}
+body .track-list{background:#0d2117d9;border:1px solid #285039;border-radius:18px;padding:8px}
+body .track-row{padding:10px 12px!important}
+body .now-bar{padding:12px 20px!important;box-shadow:0 8px 0 #040d08!important}
+body .transport-btn.play{width:48px!important;height:48px!important;border-radius:50%!important}
+body .scrub{cursor:pointer;min-height:18px}body .scrub-track{height:6px!important;border-radius:9px}
+body :focus-visible{outline:2px solid #9bdc4a!important;outline-offset:2px}
+#kp-back{color:#9bdc4a;font-weight:600;text-decoration:none}
+@media(max-width:700px){body .page-container{padding:14px 12px 190px!important}body h1{font-size:1.5rem!important}}

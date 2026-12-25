@@ -53,6 +53,8 @@ function specialist(list, kind) {
 
 function createAI({ env = process.env, model, keyOf, userOf }) {
   const limiter = createLimiter({ perSecond: 0.1, burst: 5 });
+  // Guests (not signed in) also get a daily cap per address, to protect the API key.
+  const guests = createLimiter({ perSecond: 60 / 86400, burst: 60 });
   const all = providers(env);
   let cache = null, cachedAt = 0;
   // List each provider's chat models (refreshed hourly). Only listed models can be picked.
@@ -76,7 +78,8 @@ function createAI({ env = process.env, model, keyOf, userOf }) {
     const fail = (status, error) => { res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify({ error })); };
     if (req.headers['x-pond-chat'] !== '1' || !['GET', 'POST'].includes(req.method)) return fail(403, 'Not allowed.');
     const user = userOf(req);
-    if (!user) return fail(401, 'Sign in to the Pond chat first.');
+    if (!user && env.AI_GUESTS === '0') return fail(401, 'Sign in to the Pond chat first.');
+    if (!user && req.method === 'POST' && !guests.take(keyOf(req)).ok) return fail(429, 'Daily guest limit reached. Sign in to keep going.');
     if (!all.length) return fail(503, 'AI is not set up yet.');
     const wanted = model && !model.includes(':') ? 'gemini:' + model : model;
     if (req.method === 'GET') {

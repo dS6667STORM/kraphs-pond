@@ -33,6 +33,7 @@ const { config, warnings: configWarnings } = require('./proxy/config');
 const log = require('./proxy/log');
 const metrics = require('./proxy/metrics');
 const { createLimiter } = require('./proxy/ratelimit');
+const { online } = require('./proxy/online');
 const { limitKey, clientIp: clientIpOf, sameSecret } = require('./proxy/clientip');
 const { createAccess, loginPage, hostedOn } = require('./proxy/access');
 
@@ -2146,8 +2147,8 @@ function sendHubFile(req, res, rel) {
     if (err || !st.isFile()) return errorPage(res, 404, 'Not found', "This page doesn't exist.");
     const type = HUB_MIME[path.extname(file).toLowerCase()] || 'application/octet-stream';
     // Files in hub/media/ have a hash in their name, so they never change.
-    const cache = name.startsWith('media/') ? 'public, max-age=31536000, immutable' : 'public, max-age=3600';
-    const headers = { 'content-type': type, 'cache-control': cache, 'accept-ranges': 'bytes', 'x-content-type-options': 'nosniff' };
+    const cache = name.startsWith('media/') ? 'public, max-age=31536000, immutable' : 'public, max-age=3600, stale-while-revalidate=86400';
+    const headers = { 'content-type': type, 'cache-control': name === 'games-extra.json' ? 'public, max-age=86400, stale-while-revalidate=604800' : cache, 'accept-ranges': 'bytes', 'x-content-type-options': 'nosniff' };
     // Text files go out compressed: each is compressed once, kept, and re-done when it changes.
     const accepts = req.headers['accept-encoding'] || '';
     const coding = /\bbr\b/.test(accepts) ? 'br' : /\bgzip\b/.test(accepts) ? 'gzip' : '';
@@ -2229,12 +2230,13 @@ function musicRoute(req, res) {
     .then((r) => send(r.status, r.body), () => send(500, { error: 'Something went wrong' }));
 }
 
-let chat = null, accounts = null, ai = null;
+let chat = null, accounts = null, ai = null, voice = null;
 if (HUB_ON && process.env.CHAT !== '0') {
   const keyOf = (req) => limitKey(clientIp(req));
   const isBad = require('./proxy/wordfilter').createFilter(process.env.CHAT_BLOCK_WORDS);
   accounts = require('./proxy/accounts').createAccounts({ file: process.env.USERS_FILE || path.join(__dirname, 'data', 'users.json'), keyOf, isBad });
-  chat = require('./proxy/chat').createChat({ adminKey: process.env.CHAT_ADMIN_KEY, keyOf, userOf: accounts.userOf, isBad });
+  chat = require('./proxy/chat').createChat({ file: process.env.CHAT_FILE || path.join(__dirname, 'data', 'chat.json'), adminKey: process.env.CHAT_ADMIN_KEY, keyOf, userOf: accounts.userOf, sinceOf: accounts.sinceOf, isBad });
+  voice = require('./proxy/voice').createVoice({ userOf: accounts.userOf });
   ai = require('./proxy/ai').createAI({ model: process.env.AI_MODEL || undefined, keyOf, userOf: accounts.userOf });
 }
 
@@ -2256,6 +2258,7 @@ function handle(req, res) {
     return redirect(res, split.engineOrigin + url);
   }
   if (chat && url.split('?')[0] === '/hub/chat') return chat(req, res);
+  if (voice && url === '/hub/voice') return voice(req, res);
   if (ai && url.split('?')[0] === '/hub/ai') return ai(req, res);
   if (accounts && url.split('?')[0] === '/hub/account') return accounts.handle(req, res);
   if (HUB_ON && url.startsWith('/api/music/')) return musicRoute(req, res);
@@ -2307,6 +2310,11 @@ function route(req, res) {
       req.haloCookies = {};
     }
     return proxyRequest(req, res);
+  }
+
+  if (url.startsWith('/__online?id=')) {
+    res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+    return res.end(JSON.stringify({ online: online(url.slice('/__online?id='.length)) }));
   }
 
   if (url.startsWith('/__halo/')) {

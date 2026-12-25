@@ -80,3 +80,7 @@
 - Link rewriting takes a fast path for ordinary links (identical output, verified by a 300,000-case differential test); repeated CDN hosts are no longer re-parsed.
 - Added `ALLOW_PRIVATE_HOSTS` (off by default) for local development and tests.
 - Added tests, a benchmark, a Dockerfile, an example env file and CI.
+
+## Hub update (2026-12-24)
+- Favorites, recently played (48 max, clearable), saved per device.
+- New design layer (hub/premium.css); GameMonetize/GameDistribution games removed.

@@ -37,7 +37,7 @@
 
   const pills = el('div', { id: 'pond-pills' });
   const go = (page) => () => document.querySelector(`.topbar [data-page="${page}"]`)?.click();
-  for (const [text, run] of [['🎮 games', go('games')], ['🧩 apps', go('apps')], ['💬 chat', chat], ['🎨 themes', themes], ['⚙️ settings', settings]]) {
+  for (const [text, run] of [['Games', go('games')], ['Apps', go('apps')], ['Chat', chat], ['Themes', themes], ['Settings', settings]]) {
     pills.append(el('button', { type: 'button', textContent: text, onclick: run }));
   }
   document.querySelector('#page-home .search-wrap')?.after(pills);

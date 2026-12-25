@@ -15,6 +15,7 @@ const http2 = require('http2');
 const tls = require('tls');
 const net = require('net');
 const { httpAgent, httpsAgent, safeLookup } = require('./net');
+const outbound = require('./outbound');
 
 const IDLE_MS = 90 * 1000;
 const BODY_IDLE_MS = 10 * 60 * 1000; // a response may go this long without sending anything
@@ -45,6 +46,8 @@ setInterval(() => {
 }, 10 * 60 * 1000).unref();
 
 function session(target) {
+  // Tunnelled sites use HTTP/1.1.
+  if (outbound.agentFor(target.hostname)) return Promise.resolve(null);
   const key = target.origin;
   const skip = noH2.get(key);
   if (skip && skip > Date.now()) return Promise.resolve(null);
@@ -118,7 +121,7 @@ function viaH1(target, opts, onResponse, onError, retried) {
     (err.code === 'ECONNRESET' || err.code === 'EPIPE' || err.code === 'ECONNABORTED');
   const isHttps = target.protocol === 'https:';
   const host = target.hostname.replace(/^\[|\]$/g, '');
-  const agent = isHttps ? httpsAgent : httpAgent;
+  const agent = isHttps ? outbound.agentFor(host) || httpsAgent : httpAgent;
   const req = (isHttps ? https : http).request({
     hostname: host,
     port: target.port || (isHttps ? 443 : 80),

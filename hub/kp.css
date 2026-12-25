@@ -1,0 +1,80 @@
+/* hub + chat skin, written by hand, no gradients on controls */
+.game-grid{gap:20px!important}
+.game-card{border-radius:14px!important;border:2px solid #2c5a3d!important;background:#10251a!important;box-shadow:0 5px 0 #06130c!important;overflow:hidden;transition:transform .12s,box-shadow .12s,border-color .12s}
+.game-card:hover,.game-card:focus-visible{transform:translateY(-4px)!important;border-color:#9bdc4a!important;box-shadow:0 9px 0 #06130c!important}
+.game-card:active{transform:translateY(2px)!important;box-shadow:0 2px 0 #06130c!important}
+.game-art{aspect-ratio:4/3;object-fit:cover;width:100%}
+#pc{background:#0f1f16!important;border:1px solid #2d4a37!important;border-radius:8px!important;box-shadow:0 12px 40px #0009!important;font:14px/1.45 system-ui,sans-serif!important;backdrop-filter:none!important}
+#pc *{box-shadow:none!important;text-shadow:none!important;background-image:none!important}
+#pc header,#pc nav{background:#0b1810!important;border-color:#2d4a37!important}
+#pc button{border-radius:4px!important}#pc input{border-radius:4px!important;background:#08120c!important;border:1px solid #3a5c45!important}
+#pc ol li{background:none!important;border:0!important;border-radius:0!important;padding:3px 12px!important;margin:0!important}
+#pc ol li:hover{background:#16301f!important}#pc .av{border-radius:4px!important;width:30px!important;height:30px!important}
+#pc time{font-size:11px;opacity:.55}#pc .go{background:#9bdc4a!important;color:#0b1f14!important}
+.kp-ad{max-width:1100px;margin:28px auto;padding:0 16px;position:relative;z-index:2}
+/* v22: one set of surfaces and edges across the hub */
+:root{--kp-bg:#0c1a12;--kp-raise:#14271b;--kp-edge:#2b4a36;--kp-leaf:#9bdc4a;--kp-ink:#eef6dc;--kp-mute:#9db592}
+.topbar{background:var(--kp-bg)!important;border-right:1px solid var(--kp-edge)!important;backdrop-filter:none!important}
+.topbar .nav-btn{border-radius:8px!important;color:var(--kp-mute)!important;background:transparent!important;box-shadow:none!important}
+.topbar .nav-btn:hover{background:var(--kp-raise)!important;color:var(--kp-ink)!important}
+.topbar .nav-btn.active,.topbar .nav-btn[aria-current]{background:var(--kp-leaf)!important;color:#0b1f14!important}
+#page-home .search-wrap{background:var(--kp-bg)!important;border:2px solid var(--kp-edge)!important;border-radius:12px!important;box-shadow:0 6px 0 #06110a!important}
+#page-home .search-wrap:focus-within{border-color:var(--kp-leaf)!important}
+#page-home .search-wrap input{background:transparent!important;border:0!important;box-shadow:none!important}
+.search-submit{background:var(--kp-leaf)!important;color:#0b1f14!important;border-radius:8px!important}
+#v3-tiles{gap:14px!important}
+#v3-tiles button{background:var(--kp-raise)!important;border:1px solid var(--kp-edge)!important;border-radius:12px!important;padding:16px!important;min-width:150px;text-align:left;box-shadow:0 4px 0 #06110a!important;backdrop-filter:none!important}
+#v3-tiles button:hover{border-color:var(--kp-leaf)!important;transform:translateY(-2px)}
+#v3-tiles i{display:none!important}#v3-tiles b{font-size:17px}#v3-tiles span{color:var(--kp-mute)!important}
+.page-search,select{background:var(--kp-bg)!important;border:1px solid var(--kp-edge)!important;border-radius:8px!important}
+.game-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))!important}
+#pond-themes>div{background:var(--kp-bg)!important;border:1px solid var(--kp-edge)!important;border-radius:14px!important}
+#pond-themes h3{grid-column:1/-1;flex-basis:100%}
+#pond-themes button{border-radius:8px!important}
+#pond-themes button[aria-pressed=true]{outline:3px solid var(--kp-leaf);outline-offset:-3px}
+#pond-themes button:not([style]):not([data-theme]){min-height:44px!important;height:44px!important;aspect-ratio:auto!important;background:var(--kp-raise)!important}
+button:focus-visible,a:focus-visible{outline:2px solid var(--kp-leaf)!important;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.game-card,#v3-tiles button{transition:none!important;transform:none!important}}
+#page-home .search-wrap{margin-bottom:16px!important}
+#kp-hi{margin:0 0 6px;font-size:17px;color:#d5e8c2;text-shadow:0 2px 8px #000}
+#page-home .hero{width:min(860px,94%)!important;max-width:none!important;margin-inline:auto}
+#page-home .search-wrap{width:100%!important;max-width:720px!important;min-height:64px;margin-inline:auto!important}
+#v3-tiles{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;margin-top:28px!important}
+#v3-tiles button{display:flex!important;flex-direction:column;align-items:flex-start!important;gap:4px;min-width:0!important;background:#10251af2!important}
+#v3-tiles svg{width:30px;height:30px;color:#9bdc4a;margin-bottom:14px}
+#v3-walls{display:none!important}
+@media(max-width:760px){#v3-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){#v3-tiles{display:none!important}}
+
+/* games without artwork get a frog cover with the full title, not a lone letter */
+html .game-card:not(.has-thumb) .game-art{background:#1f4a32!important;flex-direction:column}
+html .game-card:nth-child(3n):not(.has-thumb) .game-art{background:#1d4750!important}
+html .game-card:nth-child(3n+1):not(.has-thumb) .game-art{background:#3f4a22!important}
+html .game-card:not(.has-thumb) .game-art::before{content:""!important;transform:none!important;border:0!important;width:84px!important;height:64px!important;border-radius:0!important;position:absolute;top:18%;
+background:radial-gradient(circle at 28% 24%,#0b1f14 0 4px,#f1f7dc 5px 11px,#9bdc4a 12px 15px,transparent 16px),radial-gradient(circle at 72% 24%,#0b1f14 0 4px,#f1f7dc 5px 11px,#9bdc4a 12px 15px,transparent 16px),radial-gradient(50% 38% at 50% 66%,#9bdc4a 98%,transparent)!important}
+html .game-card:not(.has-thumb) .shape{display:none!important}
+html .game-card:not(.has-thumb) .art-name{text-transform:none!important;font-size:14px!important;text-align:center;bottom:16px!important;letter-spacing:0!important}
+html #page-games h1,html #page-apps h1{font-size:44px!important;margin-bottom:4px!important}
+html .game-card:not(.has-thumb) .game-art::before{display:block!important}html .game-card:not(.has-thumb) .frog-badge{display:none!important}
+/* only draw the game cards that are on screen */
+.game-card{content-visibility:auto;contain-intrinsic-size:auto 180px}
+
+/* finishing pass */
+html{scrollbar-color:var(--kp-edge) var(--kp-bg);accent-color:var(--kp-leaf)}
+::selection{background:var(--kp-leaf);color:#0b1f14}
+html body #page-home .search-wrap button{background:var(--kp-leaf)!important;color:#0b1f14!important;border:0!important;border-radius:9px!important}
+html body #page-home .search-wrap button:hover{filter:brightness(1.1)}
+html body #page-home .search-wrap svg{stroke:#0b1f14!important}
+#page-home .search-wrap input::placeholder{color:#a9c299!important;opacity:1}
+#kp-hi{font-weight:500;letter-spacing:.01em;margin-bottom:10px}
+html #v3-tiles span{color:#b9d0aa!important;font-size:13px!important}
+html #v3-tiles button{transition:transform .14s,border-color .14s,background-color .14s}
+html #v3-tiles button:hover{background:#1a3524!important}
+html #v3-tiles button:active{transform:translateY(3px);box-shadow:0 1px 0 #06110a!important}
+html .topbar .nav-btn{font-weight:600;margin-block:1px}
+html .topbar .nav-btn:not(.active):not([aria-current]) svg{opacity:.85}
+html .game-card{border-width:1px!important;border-radius:12px!important;box-shadow:0 4px 0 #06110a!important}
+html .game-card .art-name{line-height:1.3;text-shadow:0 1px 3px #000}
+#page-games input::placeholder{color:#93ac87!important}
+#page-games select:hover,#page-games input:hover{border-color:#47714f!important}
+html body #page-home #homeSearchGo#homeSearchGo{background:#9bdc4a!important;background-image:none!important;color:#0b1f14!important}html body #homeSearchGo#homeSearchGo *{stroke:#0b1f14!important;color:#0b1f14!important}html body #page-home #v3-tiles#v3-tiles button span{color:#c3d9b4!important;opacity:1!important}

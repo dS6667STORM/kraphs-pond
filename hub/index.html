@@ -820,6 +820,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:90px;pointe
 <link rel="stylesheet" href="/hub/pond-max.css">
 <link rel="stylesheet" href="/hub/pond-ui.css">
 <link rel="stylesheet" href="/hub/pond-skin.css">
+<link rel="stylesheet" href="/p/https/fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Manrope:wght@500;600;700&display=swap">
 <link rel="manifest" href="/hub/app.webmanifest">
 </head>
 <body class="home-active">
@@ -852,7 +853,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:90px;pointe
 #pondAtmos{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;mix-blend-mode:screen}
 body:not(.home-active) #pondAtmos{display:none}
 #pondVideoBackground{transform:translate3d(calc(var(--px,0)*-10px),calc(var(--py,0)*-6px),0) scale(1.04);transition:transform .25s ease-out}
-html{background:#061115 url(/hub/media/themes/original.jpg) center/cover no-repeat fixed !important}
+html{background:#061115}
 html::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(3,10,6,.28);pointer-events:none}
 </style>
 <script>
@@ -932,6 +933,8 @@ html::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(3,10,6
       <div class="page-heading"><h2>games</h2><p id="gameCount">connecting to game collections...</p></div>
       <div class="catalog-toolbar">
         <input class="search-input page-search" id="gameSearch" type="search" placeholder="find a game or collection..." autocomplete="off" aria-label="Find a game">
+        <select class="source-select" id="gameView" aria-label="Show"><option value="all">all games</option><option value="favorites">favorites</option><option value="recent">recently played</option></select>
+        <button class="outline-btn" id="clearRecent" type="button" hidden>clear history</button>
         <select class="source-select" id="gameSource" aria-label="Filter by collection"><option value="all">all collections</option></select>
         <button class="outline-btn refresh-catalog" id="refreshCatalog" type="button">↻ refresh</button>
         <button class="outline-btn refresh-catalog" id="addGameBtn" type="button">＋ add game</button>
@@ -1037,7 +1040,11 @@ html::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(3,10,6
   function sourceCountMap(){const map=new Map();for(const it of items)map.set(it.source,(map.get(it.source)||0)+1);return map;}
   const NAME_COLLATOR=new Intl.Collator(undefined,{sensitivity:'base'});
   function sortGamesAZ(list){if(!settings.sortAZ)return list;return list.sort((a,b)=>NAME_COLLATOR.compare(a.name,b.name)||NAME_COLLATOR.compare(a.source||'',b.source||'')||NAME_COLLATOR.compare(String(a.url||''),String(b.url||'')));}
+  // Ad-network games are never listed, whichever catalog they arrive from.
+  const AD_GAMES=/gamemonetize|gamedistribution/i;
+  const isAdGame=it=>it.source!=='custom'&&AD_GAMES.test(it.url||'');
   function rebuildDuplicateIndex(){
+    items=items.filter(it=>!isAdGame(it));
     const groups=new Map();
     items.forEach((it,index)=>{const name=normalizeDuplicateName(it.name),key=name?'name:'+name:'untitled-entry:'+index;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(it);});
     duplicateIndex=new WeakMap();
@@ -1069,7 +1076,7 @@ html::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(3,10,6
   }
   function addAppEntries(entries){
     const seen=new Set(apps.map(app=>app.source+'|'+app.name.toLowerCase()+'|'+app.url));
-    for(const entry of entries){if(!entry||!entry.name||!entry.url)continue;const key=entry.source+'|'+entry.name.toLowerCase()+'|'+entry.url;if(seen.has(key))continue;apps.push({...entry,isApp:true});seen.add(key);}
+    for(const entry of entries){if(!entry||!entry.name||!entry.url)continue;const key=entry.source+'|'+entry.name.toLowerCase()+'|'+entry.url;if(seen.has(key))continue;if(isAdGame(entry))continue;apps.push({...entry,isApp:true});seen.add(key);}
     rebuildAppDuplicateIndex();
   }
   function moveCatalogAppsOutOfGames(){
@@ -1123,7 +1130,7 @@ html::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(3,10,6
   }
   function enginePath(raw){try{const u=new URL(raw,location.href);if(u.protocol!=='http:'&&u.protocol!=='https:')return '';if(u.origin===location.origin)return '';return '/p/'+u.protocol.slice(0,-1)+'/'+u.host+u.pathname+u.search+u.hash;}catch{return '';}}
   function looksLikeUrl(q){if(/\s/.test(q))return '';if(/^https?:\/\/\S+$/i.test(q))return q;if(/^(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:[\/?#]\S*)?$/i.test(q))return 'https://'+q;return '';}
-  function openInEngine(url){if(!enginePath(url))return;showPage('browser');KrapsLoader.browse(url);}
+  function openInEngine(url){if(!enginePath(url))return;window.v3Open?window.v3Open(enginePath(url)):location.assign(enginePath(url));}
   // The loader arrives on its own time; until then bootstrap.js holds this call.
   addEventListener('DOMContentLoaded',()=>KrapsLoader.init(openInEngine));
   // Everything this page asks of another site goes through Kraphs Pond (/p/): game lists,
@@ -1219,10 +1226,25 @@ html::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(3,10,6
   function matchesQuery(it,q){const query=String(q||'').trim().toLowerCase();if(!query)return true;return (it._ln||(it._ln=it.name.toLowerCase())).includes(query)||sourceLabel(it.source).toLowerCase().includes(query)||String(it.category||'').toLowerCase().includes(query);}
   function fillSourceSelect(){const select=$('#gameSource'),previous=activeSource;select.innerHTML='<option value="all">all collections</option>';const counts=sourceCountMap();for(const id of [...counts.keys()].sort((a,b)=>sourceLabel(a).localeCompare(sourceLabel(b)))){const option=document.createElement('option');option.value=id;option.textContent=`${sourceLabel(id)} · ${counts.get(id).toLocaleString()}`;select.append(option);}select.value=[...counts.keys()].includes(previous)?previous:'all';activeSource=select.value;}
   function setCatalogDetail(message){const detail=$('#catalogDetail');if(detail)detail.textContent=message;}
+  // Favorites and recently played, saved on this device.
+  const gameKey=it=>it.url||('lumin:'+it.luminGameId);
+  const readList=k=>{try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v.filter(x=>x&&x.name):[];}catch{return [];}};
+  const writeList=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true;}catch{toast('could not save: storage is full or blocked');return false;}};
+  const slim=({id,name,url,thumb,source,luminGameId,image_token})=>({id,name,url,thumb,source,luminGameId,image_token});
+  const isFav=it=>readList('pond.favorites').some(x=>gameKey(x)===gameKey(it));
+  function toggleFav(it){const list=readList('pond.favorites'),had=list.some(x=>gameKey(x)===gameKey(it));writeList('pond.favorites',had?list.filter(x=>gameKey(x)!==gameKey(it)):[slim(it),...list]);}
+  function addRecent(it){writeList('pond.recent',[slim(it),...readList('pond.recent').filter(x=>gameKey(x)!==gameKey(it))].slice(0,48));}
+  const gameView=()=>$('#gameView').value;
+  function favButton(it){const b=document.createElement('span');b.className='fav-btn';b.tabIndex=0;b.setAttribute('role','button');
+    const paint=()=>{const on=isFav(it);b.textContent=on?'★':'☆';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',(on?'Remove favorite: ':'Add favorite: ')+it.name);};
+    const flip=e=>{e.preventDefault();e.stopPropagation();toggleFav(it);paint();if(gameView()==='favorites')renderGames($('#gameSearch').value);};
+    b.addEventListener('click',flip);b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')flip(e);});paint();return b;}
+  function blockedGame(it){return /gamemontize/i.test([it.name,it.url,it.thumb,it.source].join(' '));}
   function renderGames(filter=''){
     const root=$('#gameGrid');root.innerHTML='';const query=String(filter||'').trim().toLowerCase();
-    const matched=items.filter(it=>(activeSource==='all'||it.source===activeSource)&&matchesQuery(it,query));
-    const rows=groupVisibleGameRows(matched);const fragment=document.createDocumentFragment();
+    const matched=items.filter(it=>!blockedGame(it)&&(activeSource==='all'||it.source===activeSource)&&matchesQuery(it,query));
+    const view=gameView(),saved=view==='all'?null:readList('pond.'+view).filter(it=>!blockedGame(it)&&matchesQuery(it,query));
+    const art=it=>it.thumb||it.image_token?0:/^[\p{L}\p{N}]/u.test(it.name)?1:2;const rows=saved?saved.map(item=>({item,options:[item]})):groupVisibleGameRows(matched).sort((a,b)=>art(a.item)-art(b.item));$('#clearRecent').hidden=view!=='recent'||!saved.length;const fragment=document.createDocumentFragment();
     for(const row of rows.slice(0,visibleLimit)){
       const it=row.item,options=row.options,multi=hasMultipleSources(options),card=document.createElement('button');card.type='button';card.className='game-card'+(options.some(x=>x.thumb||x.image_token)?' has-thumb':'');card.setAttribute('aria-label',multi?`Choose source for ${it.name}`:`Open ${it.name}`);
       const art=document.createElement('div');art.className='game-art';const paletteIndex=Math.abs([...it.name].reduce((n,c)=>n+c.charCodeAt(0),0))%artPalette.length;art.style.setProperty('--art-a',artPalette[paletteIndex]);art.style.setProperty('--art-b','#101010');
@@ -1230,9 +1252,11 @@ html::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(3,10,6
       const mark=document.createElement('span');mark.className='shape';mark.textContent=String(it.mark||it.name.slice(0,2).toUpperCase());const label=document.createElement('span');label.className='art-name';label.textContent=it.name;art.append(mark,label);card.append(art);
       const sourcePill=document.createElement('span');sourcePill.className='game-source-pill'+(multi?' multi':'');sourcePill.textContent=multi?'MULTI SOURCED':sourceLabel(it.source);sourcePill.hidden=!multi&&(!it.source||it.source==='custom');sourcePill.title=multi?`Available from: ${sourceChoicesFor(options).map(x=>sourceLabel(x.source)).join(', ')}`:`From ${sourceLabel(it.source)}`;card.append(sourcePill);
       const hover=document.createElement('div');hover.className='play-hover';hover.innerHTML='<span><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>';card.append(hover);
-      card.addEventListener('click',()=>openGame(it));fragment.append(card);
+      card.append(favButton(it));card.addEventListener('click',()=>openGame(it));fragment.append(card);
     }
     root.append(fragment);$('#gameCount').textContent=`${rows.length.toLocaleString()} unique games · ${matched.length.toLocaleString()} source entries · ${sourceCountMap().size.toLocaleString()} collections`;
+    if(saved)$('#gameCount').textContent=`${rows.length} ${view==='recent'?'recently played':'favorites'}`;
+    $('#gameEmpty').textContent=!saved||query?'no games found. try another search.':view==='recent'?'games you play will show up here.':'tap the star on a game to save it here.';
     $('#gameEmpty').style.display=rows.length?'none':'block';$('#gameMoreWrap').hidden=rows.length<=visibleLimit;$('#gameMore').textContent=`load ${Math.min(84,rows.length-visibleLimit).toLocaleString()} more games`;
   }
   function renderApps(filter=''){
@@ -1257,6 +1281,8 @@ html::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(3,10,6
   function showPage(name){$$('.page').forEach(page=>page.classList.remove('active'));const target=$(`#page-${name}`);if(target)target.classList.add('active');document.body.classList.toggle('home-active',name==='home');$$('.nav-btn').forEach(button=>button.classList.toggle('active',button.dataset.page===name));$$('.dock-item[data-page]').forEach(button=>button.classList.toggle('active',button.dataset.page===name));$('.brand-mark')?.classList.toggle('active',name==='home');if(name==='games')renderGames($('#gameSearch').value);if(name==='apps')renderApps($('#appSearch').value);window.scrollTo({top:0,behavior:'smooth'});}
   $$('[data-page]').forEach(button=>button.addEventListener('click',()=>showPage(button.dataset.page)));
   let gameSearchTimer=0;$('#gameSearch').addEventListener('input',event=>{const value=event.target.value;clearTimeout(gameSearchTimer);gameSearchTimer=setTimeout(()=>{visibleLimit=84;renderGames(value);},items.length>20000?160:0);});
+  $('#gameView').addEventListener('change',()=>{visibleLimit=84;$('#gameSource').disabled=gameView()!=='all';renderGames($('#gameSearch').value);});
+  $('#clearRecent').addEventListener('click',()=>{writeList('pond.recent',[]);renderGames($('#gameSearch').value);});
   $('#gameSource').addEventListener('change',event=>{activeSource=event.target.value;visibleLimit=84;renderGames($('#gameSearch').value);});
   $('#gameMore').addEventListener('click',()=>{visibleLimit+=84;renderGames($('#gameSearch').value);});
   $('#refreshCatalog').addEventListener('click',()=>{items=[];apps=[];duplicateIndex=new WeakMap();appDuplicateIndex=new WeakMap();masterCatalogLoaded=false;luminGlobalLoaded=false;luminGlobalLoading=false;visibleLimit=84;loadCatalogs();toast('refreshing game collections');});
@@ -1276,6 +1302,7 @@ html::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(3,10,6
   }
   // Every game goes through the engine (hub/loader.js); there is no direct-load path.
   function launchGameDirect(it){
+    addRecent(it);
     KrapsLoader.open(it.name,async()=>{
       if(!/^https?:$/.test(location.protocol))throw new Error('Open the Pond from its web address to play.');
       const url=new URL(await resolveRuntimeUrl(it),location.href);
@@ -1283,7 +1310,7 @@ html::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(3,10,6
       return url.origin===location.origin?url.href:enginePath(url.href);
     });
   }
-  function openGame(it){const options=sourceChoicesFor(duplicateOptionsFor(it),it);if(options.length>1){
+  function openGame(it){if(blockedGame(it))return;const options=sourceChoicesFor(duplicateOptionsFor(it),it);if(options.length>1){
       const rows=options.map(candidate=>`<button class="source-choice" type="button" data-choice="${escapeHtml(candidate.id)}"><span><strong>${escapeHtml(sourceLabel(candidate.source))}</strong><small>${escapeHtml(candidate.url||'Source URL unavailable')}</small></span><span class="choice-arrow">↗</span></button>`).join('');
       openModal('choose a source',`<p class="multi-intro"><strong style="color:#eee">${escapeHtml(it.name)}</strong> is available from ${options.length} collections. Pick the version you want to launch.</p><div class="source-choice-list">${rows}</div>`);
       $$('.source-choice').forEach(button=>button.addEventListener('click',()=>{const chosen=options.find(candidate=>candidate.id===button.dataset.choice);if(chosen){closeModal();launchGameDirect(chosen);}}));
@@ -1630,5 +1657,27 @@ html::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(3,10,6
 <script src="/hub/chat.js" defer></script>
 <script src="/hub/ai.js" defer></script>
 <script src="/hub/extras.js" defer></script>
+<link rel="stylesheet" href="/hub/premium.css">
+<script src="/hub/profile.js" defer></script>
+<script src="/hub/shell.js" defer></script>
+<!-- Ads. Skipped in the chat app so ad code stays off its sign-in form. -->
+<script>
+if (!new URLSearchParams(location.search).has('chat')) {
+  for (const src of ['https://abscloud.org/1/fc60546b9c84dbc2e69e2f20fcd5e1c9', 'https://bauval.org/14/1c6e8f0833bf75f7478a0adb4746703b']) {
+    const s = document.createElement('script');
+    s.dataset.cfasync = 'false'; s.src = src; document.body.append(s);
+  }
+  const a = document.createElement('a');
+  a.href = 'https://araplhn.org/4/98628e94072654b4353e97fc9c2b99d0';
+  a.target = '_blank'; a.rel = 'sponsored noopener noreferrer'; a.textContent = 'Sponsored';
+  a.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:50;font:12px system-ui;color:#fff;background:#000a;padding:4px 8px;border-radius:6px';
+  document.body.append(a);
+}
+</script>
+<link rel="stylesheet" href="/hub/v3.css">
+<script src="/hub/v3.js" defer></script>
+<div class="kp-ad"><script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/719bd7f6a85702dc22e321088c49d2a9"></script>
+<div id="container-719bd7f6a85702dc22e321088c49d2a9"></div></div>
+<link rel="stylesheet" href="/hub/kp.css"><script src="/hub/kp.js" defer></script>
 </body>
 </html>

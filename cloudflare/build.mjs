@@ -22,7 +22,7 @@ const ov = (f) => path.join(import.meta.dirname, 'overlay', f);
 fs.copyFileSync(ov('cinema-proxy.js'), path.join(dist, 'hub/cinema/js/proxy.js'));
 fs.copyFileSync(ov('speed.js'), path.join(dist, 'hub/pond-speed.js'));
 fs.copyFileSync(ov('polish.css'), path.join(dist, 'hub/pond-polish.css'));
-const extra = '<link rel="preload" href="/hub/games-extra.json" as="fetch" crossorigin="anonymous"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://img.gamemonetize.com"><link rel="preconnect" href="https://image.tmdb.org" crossorigin><link rel="stylesheet" href="/hub/pond-polish.css"><script src="/hub/pond-speed.js" defer></script>';
+const extra = '<link rel="preload" href="/hub/games-extra.json" as="fetch" crossorigin="anonymous"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://image.tmdb.org" crossorigin><link rel="stylesheet" href="/hub/pond-polish.css"><script src="/hub/pond-speed.js" defer></script>';
 for (const f of ['index.html', 'games/index.html', 'halo/index.html', 'cinema/index.html']) {
   const file = path.join(dist, f);
   let h = fs.readFileSync(file, 'utf8');
